@@ -1,0 +1,19 @@
+{
+  "name": "RiVL - Habit & Gym Duel",
+  "short_name": "RiVL",
+  "description": "Track habits, earn XP, and duel with friends.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0F0A1F",
+  "theme_color": "#0F0A1F",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

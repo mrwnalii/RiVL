@@ -1839,7 +1839,19 @@
     const INBOX_LIMIT = 30;
     const VAPID_PUBLIC_KEY = 'BFRWEGwfeaik3rCySEq8xOdSLcbR2eSTCnjn_vUb3aYJ6Wl8hCB4FPfwGGxu0X7gDtVAf9b9BVurve8Hz6orDlo';
     const DEFAULT_REMINDER_TIME = '20:00';
-    const WHATS_NEW_VERSION = 'alerts-1';
+    const WHATS_NEW_RELEASES = [
+      {
+        id: '2026-12-18',
+        title: 'Weeks, alerts, and a cleaner profile',
+        items: [
+          { icon: 'clock', title: 'Weeks start on Sunday', text: 'History, weekly quests, and squad standings now follow a Sunday–Saturday week.' },
+          { icon: 'calendar', title: 'A full calendar in Tasks', text: 'Switch the day strip from Week to Calendar to see a whole month and jump to any day.' },
+          { icon: 'spark', title: 'Week wrapped', text: 'When a week ends, opening the app shows a recap of your XP, check-ins, and best day.' },
+          { icon: 'heart', title: 'Activity alerts on your phone', text: 'Turn on Activity alerts in Settings to get notified when friends like or comment on your posts, add you, or send duel updates. They also land in your inbox.' },
+          { icon: 'settings', title: 'Settings in your profile corner', text: 'Settings now sit behind the gear in the top-right of your profile in You. Tap your player ID to copy it.' }
+        ]
+      }
+    ];
     const WHATS_NEW_SEEN_KEY = 'rivl_whats_new_seen';
     const WEEK_RECAP_SEEN_KEY = 'rivl_week_recap_seen';
 
@@ -4560,43 +4572,61 @@
       refreshReminderSection();
     }
 
-    function openWhatsNewSheet() {
-      try { localStorage.setItem(WHATS_NEW_SEEN_KEY, WHATS_NEW_VERSION); } catch (_) {}
+    function readWhatsNewSeen() {
+      try {
+        const raw = localStorage.getItem(WHATS_NEW_SEEN_KEY) || '';
+        if (!raw) return new Set();
+        if (raw.startsWith('[')) {
+          const parsed = JSON.parse(raw);
+          return new Set(Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string') : []);
+        }
+        return new Set([raw]);
+      } catch (_) {
+        return new Set();
+      }
+    }
+    function writeWhatsNewSeen(ids) {
+      try { localStorage.setItem(WHATS_NEW_SEEN_KEY, JSON.stringify([...ids])); } catch (_) {}
+    }
+    function unseenWhatsNewReleases() {
+      const seen = readWhatsNewSeen();
+      return WHATS_NEW_RELEASES.filter((release) => !seen.has(release.id));
+    }
+    function openWhatsNewSheet(releases) {
+      const list = Array.isArray(releases) && releases.length ? releases : WHATS_NEW_RELEASES;
+      const seen = readWhatsNewSeen();
+      const unseen = unseenWhatsNewReleases();
+      if (unseen.length) writeWhatsNewSeen(new Set([...seen, ...unseen.map((release) => release.id)]));
+      const body = list.map((release) => `
+        ${list.length > 1 ? `<p class="section-label" style="margin:16px 0 4px">${esc(release.title)}</p>` : ''}
+        ${release.items.map((item, index) => `
+          <div class="inbox-item"${index === 0 ? ' style="border-top:0;padding-top:2px"' : ''}>
+            <span class="inbox-icon${index === 0 ? ' unread' : ''}" aria-hidden="true">${svg(item.icon, 18)}</span>
+            <div class="inbox-main">
+              <p class="inbox-text"><strong>${esc(item.title)}</strong></p>
+              <p class="tiny muted" style="margin-top:3px">${esc(item.text)}</p>
+            </div>
+          </div>`).join('')}`).join('');
       openSheet({
         id: 'whats-new',
         eyebrow: "What's new",
-        title: 'Activity alerts and a cleaner profile',
-        body: `
-          <div class="inbox-item" style="border-top:0;padding-top:2px">
-            <span class="inbox-icon unread" aria-hidden="true">${svg('heart', 18)}</span>
-            <div class="inbox-main">
-              <p class="inbox-text"><strong>Activity alerts on your phone</strong></p>
-              <p class="tiny muted" style="margin-top:3px">Turn on Activity alerts in Settings to get notified when friends like or comment on your posts, add you, or send duel updates. They also show up in your inbox.</p>
-            </div>
-          </div>
-          <div class="inbox-item">
-            <span class="inbox-icon" aria-hidden="true">${svg('settings', 18)}</span>
-            <div class="inbox-main">
-              <p class="inbox-text"><strong>Settings in your profile corner</strong></p>
-              <p class="tiny muted" style="margin-top:3px">Settings now sit behind the gear in the top-right of your profile in You. Tap your player ID to copy it.</p>
-            </div>
-          </div>`,
+        title: list.length === 1 ? list[0].title : "What's new in RiVL",
+        body,
         footer: `
           <button class="btn btn-primary btn-block" type="button" data-action="whats-new-settings" data-autofocus>Open Settings</button>
           <button class="btn btn-ghost btn-block" type="button" data-action="close-sheet">Got it</button>`
       });
     }
     function maybeShowWhatsNew() {
-      let seen = false;
-      try { seen = localStorage.getItem(WHATS_NEW_SEEN_KEY) === WHATS_NEW_VERSION; } catch (_) {}
-      if (seen) return;
+      const unseen = unseenWhatsNewReleases();
+      if (!unseen.length) return;
       const returning = (Number(state.totalXP) || 0) > 0 || Object.keys(state.days || {}).length > 0 || (state.extras || []).length > 0 || state.displayName !== 'You';
       if (!returning) {
-        try { localStorage.setItem(WHATS_NEW_SEEN_KEY, WHATS_NEW_VERSION); } catch (_) {}
+        writeWhatsNewSeen(new Set([...readWhatsNewSeen(), ...WHATS_NEW_RELEASES.map((release) => release.id)]));
         return;
       }
       if (!sheetRoot.hidden || !levelupRoot.hidden) return;
-      openWhatsNewSheet();
+      openWhatsNewSheet(unseen);
     }
 
     let weekRecapQueued = false;

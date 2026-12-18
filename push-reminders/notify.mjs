@@ -151,7 +151,8 @@ async function sendReminders() {
       continue;
     }
 
-    const day = data.days?.[now.dateKey];
+    // Current app writes days under rivlState; the top-level copy is legacy.
+    const day = data.days?.[now.dateKey] || data.rivlState?.days?.[now.dateKey];
     const xp = Number(day?.xp) || 0;
     if (xp > 0 || day?.restDay) {
       skipped += 1;

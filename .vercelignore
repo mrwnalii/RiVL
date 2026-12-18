@@ -1,0 +1,9 @@
+.git
+.agents
+.vscode
+.vercel
+firestore.rules
+index.legacy.html
+skills-lock.json
+push-reminders
+.github

@@ -801,6 +801,44 @@
     margin-top: 16px;
     margin-bottom: 8px;
   }
+  .week-head-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .week-today {
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent);
+    background: var(--brand-soft);
+    color: var(--eyebrow);
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .week-today:hover { border-color: var(--brand); }
+  .week-mode {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    flex: none;
+  }
+  .week-mode-btn {
+    min-height: 34px;
+    padding: 0 11px;
+    border-radius: 9px;
+    color: var(--text-3);
+    font-size: .72rem;
+    font-weight: 800;
+    transition: background .16s ease, color .16s ease;
+  }
+  .week-mode-btn:hover { color: var(--text-2); }
+  .week-mode-btn[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
   .week-strip {
     display: grid;
     grid-template-columns: repeat(7, minmax(36px, 1fr));
@@ -836,6 +874,105 @@
   .day-chip[aria-pressed="true"] .dow, .day-chip[aria-pressed="true"] .daycount { color: var(--eyebrow); }
   .day-chip.is-today .daynum { color: var(--eyebrow); }
   .day-chip.is-rest .daycount { color: var(--brand-2); }
+  .day-chip.is-future { opacity: .45; cursor: default; }
+  .day-chip.is-future:hover { background: var(--surface-2); color: var(--text-2); }
+
+  .week-calendar { display: grid; gap: 8px; padding-top: 2px; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .cal-nav {
+    width: 38px; height: 38px;
+    display: grid; place-items: center;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+  .cal-nav:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
+  .cal-nav:disabled { opacity: .35; cursor: default; }
+  .cal-today {
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .cal-today:hover:not(:disabled) { color: var(--text); background: var(--surface-3); }
+  .cal-today:disabled { opacity: .4; cursor: default; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cal-dow {
+    text-align: center;
+    padding: 2px 0 4px;
+    font-size: max(.6rem, 11px);
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .cal-day {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    min-height: 48px;
+    padding: 4px 0 3px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: .8rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    transition: border-color .16s ease, background .16s ease, color .16s ease;
+  }
+  .cal-day:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
+  .cal-day.is-future { opacity: .4; cursor: default; }
+  .cal-day.is-future:hover { background: var(--surface-2); color: var(--text-2); }
+  .cal-day.is-empty { visibility: hidden; pointer-events: none; }
+  .cal-day.is-today { color: var(--eyebrow); }
+  .cal-day[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--text); }
+  .cal-day[aria-pressed="true"].is-today { color: var(--eyebrow); }
+  .cal-mark { height: 12px; display: grid; place-items: center; }
+  .cal-mark .cal-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+  .cal-mark.is-complete { color: var(--green); }
+  .cal-mark.is-rest { color: var(--brand-2); }
+
+  .recap-hero {
+    display: grid;
+    gap: 4px;
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(120% 120% at 0% 0%, var(--brand-soft), transparent 60%),
+      radial-gradient(120% 120% at 100% 100%, var(--brand-soft-2), transparent 60%),
+      var(--surface-2);
+  }
+  .recap-kicker { font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--eyebrow); }
+  .recap-xp { font-family: var(--font-display); font-size: 2.1rem; font-weight: 600; line-height: 1.05; letter-spacing: -.02em; }
+  .recap-xp span { color: var(--text-3); font-size: .5em; font-weight: 500; letter-spacing: 0; }
+  .recap-line { color: var(--text-2); font-size: .8rem; margin-top: 2px; }
+  .recap-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 14px; }
+  .recap-day { display: grid; gap: 5px; justify-items: center; }
+  .recap-dow { font-size: max(.6rem, 11px); font-weight: 800; letter-spacing: .06em; color: var(--text-3); }
+  .recap-mark {
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-3);
+    font-size: .72rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .recap-mark.is-partial { border-color: color-mix(in srgb, var(--brand) 55%, transparent); background: var(--brand-soft); color: var(--eyebrow); }
+  .recap-mark.is-complete { border-color: transparent; background: var(--grad); color: var(--ink-on-gradient); box-shadow: 0 8px 18px -10px rgba(255, 107, 43, .8); }
+  .recap-mark.is-rest { border-color: color-mix(in srgb, var(--brand-2) 55%, transparent); background: var(--brand-soft-2); color: var(--brand-2); }
 
   .category-list { display: grid; gap: 14px; }
   .category-card { padding: 16px; }
@@ -1534,10 +1671,17 @@
         </div>
         <div>
           <div class="week-head">
-            <span class="section-label">This week</span>
-            <span class="tiny muted">Last 7 days</span>
+            <div class="week-head-main">
+              <span class="section-label" id="week-strip-label">This week</span>
+              <button class="week-today" type="button" id="week-today-btn" data-action="select-date" data-date="" hidden>Today</button>
+            </div>
+            <div class="week-mode" role="group" aria-label="Day picker view">
+              <button class="week-mode-btn" type="button" data-action="week-mode" data-mode="week" aria-pressed="true">Week</button>
+              <button class="week-mode-btn" type="button" data-action="week-mode" data-mode="calendar" aria-pressed="false">Calendar</button>
+            </div>
           </div>
           <div class="week-strip" id="week-strip" role="group" aria-label="Choose a day"></div>
+          <div class="week-calendar" id="week-calendar" hidden></div>
         </div>
       </div>
       <div class="category-list" id="category-list"></div>
@@ -1690,8 +1834,9 @@
     const INBOX_LIMIT = 30;
     const VAPID_PUBLIC_KEY = 'BFRWEGwfeaik3rCySEq8xOdSLcbR2eSTCnjn_vUb3aYJ6Wl8hCB4FPfwGGxu0X7gDtVAf9b9BVurve8Hz6orDlo';
     const DEFAULT_REMINDER_TIME = '20:00';
-    const WHATS_NEW_VERSION = 'reminders-1';
+    const WHATS_NEW_VERSION = 'calendar-1';
     const WHATS_NEW_SEEN_KEY = 'rivl_whats_new_seen';
+    const WEEK_RECAP_SEEN_KEY = 'rivl_week_recap_seen';
 
     const BLUEPRINT = [
       {
@@ -1730,6 +1875,8 @@
     ].map((category) => [category.id, category]));
     const REPEAT_TYPES = ['daily', 'days', 'weekly', 'monthly'];
     const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    // Stored repeat days stay Monday-based; the picker and labels display Sunday first.
+    const DAY_ORDER = [6, 0, 1, 2, 3, 4, 5];
 
     const ICONS = {
       check: '<path d="M20 6 9 17l-5-5"/>',
@@ -1753,6 +1900,7 @@
       shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
       spark: '<path d="M13 2 4.09 12.11a1 1 0 0 0 .75 1.67H11l-1 8.22 8.91-10.11a1 1 0 0 0-.75-1.67H13z"/>',
       clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
       edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
       refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
       info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
@@ -1785,7 +1933,7 @@
     const fmtWeekdayLong = (key) => fmtDate(key, { weekday: 'long' });
     const currentWeekStart = (key = todayKey()) => {
       const date = parseKey(key);
-      const offset = (date.getDay() + 6) % 7;
+      const offset = date.getDay();
       date.setDate(date.getDate() - offset);
       return dateKeyOf(date);
     };
@@ -2155,6 +2303,8 @@
     let bootstrapped = false;
     let cloudTimer = null;
     let selectedDate = todayKey();
+    let dayPickerMode = 'week';
+    let calendarMonth = todayKey().slice(0, 7);
     let activeTab = 'home';
     let taskView = 'checkin';
     let arenaView = 'squads';
@@ -2235,7 +2385,7 @@
     }
     function repeatLabel(repeat) {
       const value = normalizeRepeat(repeat);
-      if (value.type === 'days') return value.days.map((day) => DAY_NAMES[day]).join(', ');
+      if (value.type === 'days') return DAY_ORDER.filter((day) => value.days.includes(day)).map((day) => DAY_NAMES[day]).join(', ');
       if (value.type === 'weekly') return `${value.count}× / week`;
       if (value.type === 'monthly') return `${value.count}× / month`;
       return 'Daily';
@@ -2492,6 +2642,7 @@
       currentSheet = null;
       confirmHandler = null;
       if (restoreFocus && trigger && document.contains(trigger)) trigger.focus({ preventScroll: true });
+      if (weekRecapQueued) scheduleWeekRecapCheck(420);
     }
     function trapFocus(event) {
       if (event.key !== 'Tab' || !currentSheet) return;
@@ -2927,19 +3078,7 @@
       pillarChips.innerHTML = categories.map((category) => `
         <span class="pillar-chip"><span class="dot ${category.dot}" aria-hidden="true"></span>${category.name} <b>${category.done}/${category.total}</b></span>`).join('');
 
-      const weekStrip = document.getElementById('week-strip');
-      weekStrip.innerHTML = Array.from({ length: 7 }, (_, index) => addDays(today, index - 6)).map((key) => {
-        const dayTasks = tasksForDate(key);
-        const dayDone = dayTasks.filter((task) => isDone(key, task.id)).length;
-        const rest = dayRecord(key).restDay;
-        const label = `${fmtWeekdayLong(key)}, ${fmtDate(key, { month: 'long', day: 'numeric' })}${key === today ? ', today' : ''}, ${dayDone} of ${dayTasks.length} quests complete${rest ? ', rest day' : ''}`;
-        return `
-          <button class="day-chip ${key === today ? 'is-today' : ''} ${rest ? 'is-rest' : ''}" type="button" data-action="select-date" data-date="${key}" aria-pressed="${key === selectedDate}" aria-label="${esc(label)}">
-            <span class="dow">${fmtWeekday(key)}</span>
-            <span class="daynum">${fmtDayNum(key)}</span>
-            <span class="daycount">${rest ? 'Rest' : `${dayDone}/${dayTasks.length}`}</span>
-          </button>`;
-      }).join('');
+      renderDayPicker();
 
       renderCategoryCards(selectedDate, tasks, record);
 
@@ -2963,6 +3102,99 @@
       }
 
       renderManageQuests();
+    }
+
+    function renderDayPicker() {
+      const today = todayKey();
+      const strip = document.getElementById('week-strip');
+      const calendar = document.getElementById('week-calendar');
+      const label = document.getElementById('week-strip-label');
+      const todayBtn = document.getElementById('week-today-btn');
+      if (!strip || !calendar || !label) return;
+      document.querySelectorAll('[data-action="week-mode"]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.mode === dayPickerMode));
+      });
+      const calendarMode = dayPickerMode === 'calendar';
+      strip.hidden = calendarMode;
+      calendar.hidden = !calendarMode;
+      if (calendarMode) {
+        if (todayBtn) todayBtn.hidden = true;
+        renderWeekCalendar(today, label, calendar);
+        return;
+      }
+      const weekStart = currentWeekStart(selectedDate);
+      const isCurrentWeek = weekStart === currentWeekStart(today);
+      label.textContent = isCurrentWeek ? 'This week' : `Week of ${fmtDate(weekStart, { month: 'short', day: 'numeric' })}`;
+      if (todayBtn) {
+        todayBtn.dataset.date = today;
+        todayBtn.hidden = selectedDate === today;
+      }
+      strip.innerHTML = weekKeysFrom(weekStart).map((key) => {
+        const dayTasks = tasksForDate(key);
+        const dayDone = dayTasks.filter((task) => isDone(key, task.id)).length;
+        const rest = dayRecord(key).restDay;
+        const future = key > today;
+        const aria = `${fmtWeekdayLong(key)}, ${fmtDate(key, { month: 'long', day: 'numeric' })}${future ? ', upcoming' : `${key === today ? ', today' : ''}, ${dayDone} of ${dayTasks.length} quests complete${rest ? ', rest day' : ''}`}`;
+        if (future) {
+          return `
+            <button class="day-chip is-future" type="button" disabled aria-label="${esc(aria)}">
+              <span class="dow">${fmtWeekday(key)}</span>
+              <span class="daynum">${fmtDayNum(key)}</span>
+              <span class="daycount">—</span>
+            </button>`;
+        }
+        return `
+          <button class="day-chip ${key === today ? 'is-today' : ''} ${rest ? 'is-rest' : ''}" type="button" data-action="select-date" data-date="${key}" aria-pressed="${key === selectedDate}" aria-label="${esc(aria)}">
+            <span class="dow">${fmtWeekday(key)}</span>
+            <span class="daynum">${fmtDayNum(key)}</span>
+            <span class="daycount">${rest ? 'Rest' : `${dayDone}/${dayTasks.length}`}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function renderWeekCalendar(today, label, container) {
+      const todayMonth = today.slice(0, 7);
+      if (calendarMonth > todayMonth) calendarMonth = todayMonth;
+      const [year, month] = calendarMonth.split('-').map(Number);
+      const firstKey = `${calendarMonth}-01`;
+      const offset = parseKey(firstKey).getDay();
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const title = parseKey(firstKey).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      label.textContent = title;
+      const cells = [];
+      for (let index = 0; index < offset; index += 1) cells.push('<span class="cal-day is-empty" aria-hidden="true"></span>');
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        const key = `${calendarMonth}-${pad2(day)}`;
+        const dateLabel = `${fmtWeekdayLong(key)}, ${fmtDate(key, { month: 'long', day: 'numeric' })}`;
+        if (key > today) {
+          cells.push(`<button class="cal-day is-future" type="button" disabled aria-label="${esc(`${dateLabel}, upcoming`)}"><span>${day}</span><span class="cal-mark" aria-hidden="true"></span></button>`);
+          continue;
+        }
+        const tasks = tasksForDate(key);
+        const record = dayRecord(key);
+        const doneCount = tasks.filter((task) => record.done[task.id]).length;
+        const rest = record.restDay;
+        const complete = !rest && tasks.length > 0 && doneCount >= tasks.length;
+        const partial = !rest && doneCount > 0 && !complete;
+        const stateText = rest ? 'rest day' : complete ? 'all quests complete' : `${doneCount} of ${tasks.length} quests`;
+        const mark = complete ? svg('check', 12) : rest ? svg('moon', 11) : partial ? '<span class="cal-dot"></span>' : '';
+        const markClass = complete ? 'is-complete' : rest ? 'is-rest' : partial ? 'is-partial' : '';
+        cells.push(`
+          <button class="cal-day ${key === today ? 'is-today' : ''}" type="button" data-action="select-date" data-date="${key}" aria-pressed="${key === selectedDate}" aria-label="${esc(`${dateLabel}${key === today ? ', today' : ''}, ${stateText}`)}">
+            <span>${day}</span>
+            <span class="cal-mark ${markClass}" aria-hidden="true">${mark}</span>
+          </button>`);
+      }
+      container.innerHTML = `
+        <div class="cal-head">
+          <button class="cal-nav" type="button" data-action="calendar-step" data-step="-1" aria-label="Previous month">${svg('chevronLeft', 18)}</button>
+          <button class="cal-today" type="button" data-action="calendar-today" ${selectedDate === today && calendarMonth === todayMonth ? 'disabled' : ''}>Today</button>
+          <button class="cal-nav" type="button" data-action="calendar-step" data-step="1" aria-label="Next month" ${calendarMonth >= todayMonth ? 'disabled' : ''}>${svg('chevronRight', 18)}</button>
+        </div>
+        <div class="cal-grid" role="group" aria-label="${esc(`${title} calendar`)}">
+          ${['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => `<span class="cal-dow" aria-hidden="true">${day}</span>`).join('')}
+          ${cells.join('')}
+        </div>`;
     }
 
     function renderCategoryCards(date, tasks, record) {
@@ -3128,8 +3360,8 @@
       const node = document.getElementById('season-line');
       if (!node) return;
       const week = userWeekNumber(todayKey());
-      const nextMonday = new Date(`${addDays(currentWeekStart(), 7)}T00:00:00`);
-      const remaining = nextMonday.getTime() - nowMs();
+      const nextWeek = new Date(`${addDays(currentWeekStart(), 7)}T00:00:00`);
+      const remaining = nextWeek.getTime() - nowMs();
       node.innerHTML = `Season ${week}<span class="dotsep" aria-hidden="true"></span>Resets in ${relativeCountdown(remaining)}`;
     }
     function renderArena() {
@@ -4062,6 +4294,7 @@
       levelupRoot.hidden = true;
       levelupRoot.innerHTML = '';
       if (sheetRoot.hidden) document.body.classList.remove('sheet-open');
+      if (weekRecapQueued) scheduleWeekRecapCheck(420);
     }
 
     // ------------------------------------------------------------
@@ -4253,39 +4486,35 @@
 
     function openWhatsNewSheet() {
       try { localStorage.setItem(WHATS_NEW_SEEN_KEY, WHATS_NEW_VERSION); } catch (_) {}
-      const env = reminderEnv();
-      const reminderCopy = env.ios && !env.standalone
-        ? 'Add RiVL to your Home Screen (Share → Add to Home Screen), then turn reminders on in Settings → Notifications.'
-        : 'A nudge when a quest is still open. Turn it on in Settings → Notifications.';
       openSheet({
         id: 'whats-new',
         eyebrow: "What's new",
-        title: 'Daily reminders are here',
+        title: 'Weeks, calendars, and wrapped',
         body: `
           <div class="inbox-item" style="border-top:0;padding-top:2px">
-            <span class="inbox-icon unread" aria-hidden="true">${svg('bell', 18)}</span>
+            <span class="inbox-icon unread" aria-hidden="true">${svg('clock', 18)}</span>
             <div class="inbox-main">
-              <p class="inbox-text"><strong>Daily reminders</strong></p>
-              <p class="tiny muted" style="margin-top:3px">${reminderCopy}</p>
+              <p class="inbox-text"><strong>Weeks start on Sunday</strong></p>
+              <p class="tiny muted" style="margin-top:3px">History, weekly quests, and squad standings now follow a Sunday–Saturday week.</p>
             </div>
           </div>
           <div class="inbox-item">
-            <span class="inbox-icon" aria-hidden="true">${svg('clock', 18)}</span>
+            <span class="inbox-icon" aria-hidden="true">${svg('calendar', 18)}</span>
             <div class="inbox-main">
-              <p class="inbox-text"><strong>At a time that suits you</strong></p>
-              <p class="tiny muted" style="margin-top:3px">One reminder a day, only if a quest is still open. Rest days stay quiet.</p>
+              <p class="inbox-text"><strong>A full calendar in Tasks</strong></p>
+              <p class="tiny muted" style="margin-top:3px">Switch the day strip from Week to Calendar to see a whole month and jump to any day.</p>
             </div>
           </div>
           <div class="inbox-item">
-            <span class="inbox-icon" aria-hidden="true">${svg('edit', 18)}</span>
+            <span class="inbox-icon" aria-hidden="true">${svg('spark', 18)}</span>
             <div class="inbox-main">
-              <p class="inbox-text"><strong>Quests worth a second look</strong></p>
-              <p class="tiny muted" style="margin-top:3px">Every quest can carry a description, and a deleted fixed quest waits in Manage quests → Deleted, ready to restore.</p>
+              <p class="inbox-text"><strong>Week wrapped</strong></p>
+              <p class="tiny muted" style="margin-top:3px">When a week ends, opening the app shows a recap of your XP, check-ins, and best day.</p>
             </div>
           </div>`,
         footer: `
-          <button class="btn btn-primary btn-block" type="button" data-action="whats-new-reminders" data-autofocus>Set up reminders</button>
-          <button class="btn btn-ghost btn-block" type="button" data-action="close-sheet">Not now</button>`
+          <button class="btn btn-primary btn-block" type="button" data-action="whats-new-calendar" data-autofocus>Open Tasks</button>
+          <button class="btn btn-ghost btn-block" type="button" data-action="close-sheet">Got it</button>`
       });
     }
     function maybeShowWhatsNew() {
@@ -4299,6 +4528,113 @@
       }
       if (!sheetRoot.hidden || !levelupRoot.hidden) return;
       openWhatsNewSheet();
+    }
+
+    let weekRecapQueued = false;
+    let weekRecapTimer = null;
+    function readWeekRecapSeen() {
+      try { return localStorage.getItem(WEEK_RECAP_SEEN_KEY) || ''; } catch (_) { return ''; }
+    }
+    function markWeekRecapSeen(weekStart) {
+      try { localStorage.setItem(WEEK_RECAP_SEEN_KEY, weekStart); } catch (_) {}
+    }
+    function scheduleWeekRecapCheck(delay = 420) {
+      window.clearTimeout(weekRecapTimer);
+      weekRecapTimer = window.setTimeout(maybeShowWeekRecap, delay);
+    }
+    function recappedWeek() {
+      const start = addDays(currentWeekStart(), -7);
+      const keys = weekKeysFrom(start);
+      return { start, end: keys[6], keys };
+    }
+    function weekRecapData() {
+      const week = recappedWeek();
+      const createdKey = dateKeyOf(new Date(Number(state.createdAt) || nowMs()));
+      const eligible = week.keys.filter((key) => key >= createdKey);
+      const stats = historyStats({ keys: week.keys, eligible });
+      const prevKeys = weekKeysFrom(addDays(week.start, -7));
+      const previous = historyStats({ keys: prevKeys, eligible: prevKeys });
+      const top = historyTopHabit({ keys: week.keys, eligible: week.keys });
+      let bestDay = null;
+      week.keys.forEach((key) => {
+        const xp = dayXP(key);
+        if (xp > 0 && (!bestDay || xp > bestDay.xp)) bestDay = { key, xp };
+      });
+      const restDays = eligible.filter((key) => dayRecord(key).restDay).length;
+      const active = stats.xp > 0 || stats.checkins > 0 || restDays > 0;
+      const firstWeek = createdKey > addDays(week.start, -1);
+      return { week, createdKey, eligible, stats, previous, top, bestDay, restDays, active, firstWeek };
+    }
+    function openWeekRecapSheet(data) {
+      const { week, createdKey, eligible, stats, previous, top, bestDay, restDays, firstWeek } = data;
+      markWeekRecapSeen(week.start);
+      const delta = stats.xp - previous.xp;
+      const days = week.keys.map((key) => {
+        const tasks = tasksForDate(key);
+        const record = dayRecord(key);
+        const doneCount = tasks.filter((task) => record.done[task.id]).length;
+        const rest = record.restDay;
+        const complete = !rest && tasks.length > 0 && doneCount >= tasks.length;
+        const partial = !rest && doneCount > 0 && !complete;
+        const stateText = key < createdKey ? 'before joining' : rest ? 'rest day' : complete ? 'all quests complete' : partial ? `${doneCount} of ${tasks.length} quests` : 'no check-ins';
+        const markClass = complete ? 'is-complete' : rest ? 'is-rest' : partial ? 'is-partial' : '';
+        return `<div class="recap-day" role="img" aria-label="${esc(`${fmtWeekdayLong(key)}, ${fmtDate(key, { month: 'long', day: 'numeric' })}: ${stateText}`)}">
+          <span class="recap-dow" aria-hidden="true">${fmtWeekday(key).slice(0, 1)}</span>
+          <span class="recap-mark ${markClass}" aria-hidden="true">${fmtDayNum(key)}</span>
+        </div>`;
+      }).join('');
+      let encouragement = 'Every check-in counts. On to the next week.';
+      if (stats.completeDays >= eligible.length && eligible.length >= 3) encouragement = 'Every day counted. What a week.';
+      else if (!firstWeek && delta > 0) encouragement = `You finished ${delta} XP ahead of the week before.`;
+      else if (stats.activeDays >= 4) encouragement = 'Consistency is stacking up.';
+      const topTitle = top && top.completions > 0 ? esc(top.title) : '—';
+      const deltaValue = firstWeek
+        ? '<b>First week</b>'
+        : `<b class="${delta > 0 ? 'delta-up' : delta < 0 ? 'delta-down' : ''}">${delta >= 0 ? '+' : ''}${delta} XP</b>`;
+      const bestDayText = bestDay ? `${fmtWeekday(bestDay.key)} · ${bestDay.xp} XP` : '—';
+      openSheet({
+        id: 'week-recap',
+        eyebrow: `${fmtDate(week.start, { month: 'short', day: 'numeric' })} – ${fmtDate(week.end, { month: 'short', day: 'numeric' })}`,
+        title: `Week ${userWeekNumber(week.start)} wrapped`,
+        body: `
+          <div class="recap-hero">
+            <p class="recap-kicker">XP earned</p>
+            <div class="recap-xp num">+${stats.xp}<span> XP</span></div>
+            <p class="recap-line">${encouragement}</p>
+            <div class="recap-week">${days}</div>
+          </div>
+          <div class="stat-tiles" style="grid-template-columns:repeat(2,1fr)">
+            <div class="tile"><div class="tile-value num">${stats.checkins}</div><div class="tile-label">Check-ins</div></div>
+            <div class="tile"><div class="tile-value num">${stats.activeDays}/${eligible.length}</div><div class="tile-label">Active days</div></div>
+            <div class="tile"><div class="tile-value num">${stats.completeDays}</div><div class="tile-label">Complete days</div></div>
+            <div class="tile"><div class="tile-value num">${restDays}</div><div class="tile-label">Rest days</div></div>
+          </div>
+          <ul class="summary-list">
+            <li class="summary-row"><span>Versus last week</span>${deltaValue}</li>
+            <li class="summary-row"><span>Most consistent</span><b>${topTitle}</b></li>
+            <li class="summary-row"><span>Best day</span><b>${esc(bestDayText)}</b></li>
+          </ul>`,
+        footer: `
+          <button class="btn btn-primary btn-block" type="button" data-action="recap-open-review" data-week="${week.start}" data-autofocus>See full week review</button>
+          <button class="btn btn-ghost btn-block" type="button" data-action="close-sheet">Done</button>`
+      });
+    }
+    function maybeShowWeekRecap() {
+      if (!weekRecapQueued) return;
+      const week = recappedWeek();
+      if (readWeekRecapSeen() === week.start) {
+        weekRecapQueued = false;
+        return;
+      }
+      const data = weekRecapData();
+      if (!data.eligible.length || !data.active) {
+        markWeekRecapSeen(week.start);
+        weekRecapQueued = false;
+        return;
+      }
+      if (!sheetRoot.hidden || !levelupRoot.hidden) return;
+      weekRecapQueued = false;
+      openWeekRecapSheet(data);
     }
 
     function openSettingsSheet() {
@@ -4689,7 +5025,7 @@
             </div>
             <div id="quest-repeat-days" style="margin-top:10px" ${draftQuestRepeat === 'days' ? '' : 'hidden'}>
               <div class="choice-row" role="group" aria-label="Days of the week">
-                ${DAY_NAMES.map((day, index) => `<button class="choice" type="button" data-action="toggle-day" data-day="${index}" aria-pressed="${draftRepeatDays.includes(index)}">${day}</button>`).join('')}
+                ${DAY_ORDER.map((dayIndex) => `<button class="choice" type="button" data-action="toggle-day" data-day="${dayIndex}" aria-pressed="${draftRepeatDays.includes(dayIndex)}">${DAY_NAMES[dayIndex]}</button>`).join('')}
               </div>
             </div>
             <div id="quest-repeat-count" style="margin-top:10px" ${['weekly', 'monthly'].includes(draftQuestRepeat) ? '' : 'hidden'}>
@@ -4955,13 +5291,12 @@
         case 'open-whats-new':
           openWhatsNewSheet();
           break;
-        case 'whats-new-reminders':
+        case 'whats-new-calendar':
           closeSheet(false);
-          openSettingsSheet();
-          window.setTimeout(() => {
-            const section = document.getElementById('reminder-section');
-            if (section) section.scrollIntoView({ block: 'center' });
-          }, 120);
+          dayPickerMode = 'calendar';
+          calendarMonth = selectedDate.slice(0, 7);
+          renderTasks();
+          switchTab('tasks');
           break;
         case 'open-profile': {
           const profileUid = dataset.uid || '';
@@ -4992,6 +5327,39 @@
             renderTasks();
           }
           break;
+        case 'week-mode':
+          if (dataset.mode === 'week' || dataset.mode === 'calendar') {
+            dayPickerMode = dataset.mode;
+            if (dayPickerMode === 'calendar') calendarMonth = selectedDate.slice(0, 7);
+            renderTasks();
+          }
+          break;
+        case 'calendar-step': {
+          const step = Number(dataset.step);
+          if (step !== 1 && step !== -1) break;
+          const [year, month] = calendarMonth.split('-').map(Number);
+          const moved = new Date(year, month - 1 + step, 1);
+          const nextMonth = `${moved.getFullYear()}-${pad2(moved.getMonth() + 1)}`;
+          if (nextMonth > todayKey().slice(0, 7)) break;
+          calendarMonth = nextMonth;
+          renderTasks();
+          break;
+        }
+        case 'calendar-today':
+          selectedDate = todayKey();
+          calendarMonth = todayKey().slice(0, 7);
+          renderTasks();
+          break;
+        case 'recap-open-review': {
+          const weekStart = dataset.week || '';
+          closeSheet(false);
+          historyView = 'quests';
+          historyOffset = weekStart ? Math.round((parseKey(weekStart) - parseKey(currentWeekStart())) / 86400000 / 7) : -1;
+          renderHistory();
+          if (activeTab === 'history') window.scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' });
+          else switchTab('history');
+          break;
+        }
         case 'toggle-rest':
           handleRestToggle();
           break;
@@ -5475,10 +5843,14 @@
     });
 
     function ensureDailyRollover() {
-      if (selectedDate !== todayKey()) {
-        selectedDate = todayKey();
+      const today = todayKey();
+      if (selectedDate !== today) {
+        selectedDate = today;
         renderTasks();
       }
+      if (weekRecapQueued || readWeekRecapSeen() === recappedWeek().start) return;
+      weekRecapQueued = true;
+      scheduleWeekRecapCheck(600);
     }
     // ------------------------------------------------------------
     // Firebase
@@ -6320,6 +6692,8 @@
     renderAll();
     initFirebase();
     window.setTimeout(maybeShowWhatsNew, 900);
+    weekRecapQueued = true;
+    scheduleWeekRecapCheck(1500);
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) ensureDailyRollover();

@@ -1,9 +1,13 @@
-name: RiVL daily reminders
+name: RiVL notifications
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch: {}
+
+concurrency:
+  group: rivl-notifications
+  cancel-in-progress: false
 
 jobs:
   send-reminders:

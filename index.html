@@ -1194,6 +1194,11 @@
   .profile-name { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
   .profile-id-line { display: flex; align-items: center; gap: 5px; color: var(--text-3); font-size: .7rem; font-weight: 700; margin-top: 3px; }
   .profile-id-code { font-family: var(--font-display); letter-spacing: .06em; }
+  .profile-id-copy { width: fit-content; padding: 4px 7px; margin: 0 0 0 -7px; border: 1px solid transparent; border-radius: 8px; background: transparent; font-family: inherit; letter-spacing: 0; cursor: pointer; transition: background .16s ease, color .16s ease, border-color .16s ease; }
+  .profile-id-copy:hover:not(:disabled) { background: var(--surface-2); border-color: var(--line); color: var(--text); }
+  .profile-id-copy:disabled { cursor: default; }
+  .profile-id-copy svg { flex: none; }
+  .profile-settings { align-self: flex-start; flex: none; margin: -4px -4px 0 0; }
   .profile-stats { display: flex; gap: 20px; margin-top: 12px; }
   .profile-stat b { display: block; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; line-height: 1.1; }
   .profile-stat span { display: block; color: var(--text-3); font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
@@ -1834,7 +1839,7 @@
     const INBOX_LIMIT = 30;
     const VAPID_PUBLIC_KEY = 'BFRWEGwfeaik3rCySEq8xOdSLcbR2eSTCnjn_vUb3aYJ6Wl8hCB4FPfwGGxu0X7gDtVAf9b9BVurve8Hz6orDlo';
     const DEFAULT_REMINDER_TIME = '20:00';
-    const WHATS_NEW_VERSION = 'calendar-1';
+    const WHATS_NEW_VERSION = 'alerts-1';
     const WHATS_NEW_SEEN_KEY = 'rivl_whats_new_seen';
     const WEEK_RECAP_SEEN_KEY = 'rivl_week_recap_seen';
 
@@ -1907,7 +1912,8 @@
       alert: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
       heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.51 4.04 3 5.5l7 7Z"/>',
       message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-      image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>'
+      image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+      settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'
     };
     function svg(name, size = 18, extra = '') {
       return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${ICONS[name] || ''}</svg>`;
@@ -2012,7 +2018,7 @@
         activeSquadId: '',
         pendingDuelId: '',
         activeDuel: null,
-        reminder: { enabled: false, time: DEFAULT_REMINDER_TIME, subscription: null, tz: '', updatedAt: 0 },
+        reminder: { enabled: false, alerts: false, time: DEFAULT_REMINDER_TIME, subscription: null, tz: '', updatedAt: 0 },
         createdAt: nowMs(),
         updatedAt: nowMs()
       };
@@ -2027,14 +2033,17 @@
       return name || 'You';
     }
     function sanitizeReminder(raw) {
-      const clean = { enabled: false, time: DEFAULT_REMINDER_TIME, subscription: null, tz: '', updatedAt: 0 };
+      const clean = { enabled: false, alerts: false, time: DEFAULT_REMINDER_TIME, subscription: null, tz: '', updatedAt: 0 };
       if (!raw || typeof raw !== 'object') return clean;
       if (typeof raw.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.time)) clean.time = raw.time;
       if (typeof raw.tz === 'string' && raw.tz.length <= 64) clean.tz = raw.tz;
       clean.updatedAt = Math.max(0, Number(raw.updatedAt) || 0);
       const sub = raw.subscription;
-      if (raw.enabled === true && sub && typeof sub.endpoint === 'string' && /^https:\/\/\S+$/.test(sub.endpoint) && sub.endpoint.length <= 600 && sub.keys && typeof sub.keys.p256dh === 'string' && typeof sub.keys.auth === 'string') {
-        clean.enabled = true;
+      const wantsReminder = raw.enabled === true;
+      const wantsAlerts = raw.alerts === true;
+      if ((wantsReminder || wantsAlerts) && sub && typeof sub.endpoint === 'string' && /^https:\/\/\S+$/.test(sub.endpoint) && sub.endpoint.length <= 600 && sub.keys && typeof sub.keys.p256dh === 'string' && typeof sub.keys.auth === 'string') {
+        clean.enabled = wantsReminder;
+        clean.alerts = wantsAlerts;
         clean.subscription = {
           endpoint: sub.endpoint,
           keys: { p256dh: sub.keys.p256dh.slice(0, 200), auth: sub.keys.auth.slice(0, 100) }
@@ -3761,9 +3770,7 @@
       const canSeePosts = self || isFriend;
       let actions = '';
       if (self) {
-        actions = `
-          <button class="btn btn-secondary btn-sm" type="button" data-action="open-settings">${svg('edit', 14)} Edit profile</button>
-          <button class="btn btn-ghost btn-sm" type="button" data-action="copy-player-id" ${profile.playerId ? '' : 'disabled'}>${svg('copy', 14)} Copy ID</button>`;
+        actions = '';
       } else if (isFriend) {
         actions = `
           <button class="btn btn-primary btn-sm" type="button" data-action="duel-friend" data-uid="${esc(profile.id)}" data-name="${esc(profile.displayName)}">${svg('swords', 15)} Challenge</button>
@@ -3786,19 +3793,22 @@
             <span class="profile-avatar">${avatarMarkup(profile.avatarId)}</span>
             <div class="profile-identity">
               <h2 class="profile-name" id="profile-name-${scope}">${esc(profile.displayName)}</h2>
-              <p class="profile-id-line">${svg('shield', 12)} <span class="profile-id-code">${esc(profile.playerId || 'No player ID yet')}</span></p>
+              ${self
+                ? `<button class="profile-id-line profile-id-copy" type="button" data-action="copy-player-id" ${profile.playerId ? '' : 'disabled'} aria-label="${profile.playerId ? `Copy player ID ${esc(profile.playerId)}` : 'No player ID yet'}">${profile.playerId ? `<span class="profile-id-code">${esc(profile.playerId)}</span>${svg('copy', 13)}` : '<span class="profile-id-code">No player ID yet</span>'}</button>`
+                : `<p class="profile-id-line">${svg('shield', 12)} <span class="profile-id-code">${esc(profile.playerId || 'No player ID yet')}</span></p>`}
               <div class="profile-stats" role="group" aria-label="Profile stats">
                 <div class="profile-stat"><b class="num">${profile.friendCount == null ? '—' : profile.friendCount}</b><span>Friends</span></div>
                 <div class="profile-stat"><b class="num">${level.level}</b><span>Level</span></div>
                 <div class="profile-stat"><b class="num">${totalXP.toLocaleString('en-US')}</b><span>Total XP</span></div>
               </div>
             </div>
+            ${self ? `<button class="icon-btn profile-settings" type="button" data-action="open-settings" aria-label="Settings">${svg('settings', 18)}</button>` : ''}
           </div>
           <div class="profile-xp">
             <div class="profile-xp-line"><span>${esc(stageForLevel(level.level))} · Level ${level.level}</span><span><b>${level.remaining}</b> XP to Level ${level.level + 1}</span></div>
             <div class="progress" role="progressbar" aria-label="Level ${level.level} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${level.levelXP}"><span style="width:${level.levelXP}%"></span></div>
           </div>
-          <div class="profile-actions">${actions}</div>
+          ${actions ? `<div class="profile-actions">${actions}</div>` : ''}
         </section>
         <section class="profile-block" aria-labelledby="profile-badges-${scope}">
           <div class="card-head">
@@ -4383,13 +4393,14 @@
     function reminderSectionHtml() {
       const env = reminderEnv();
       if (env.ios && !env.standalone) {
-        return `<p class="field-hint">On iPhone, reminders only work after RiVL is added to your Home Screen. Tap <b>Share</b> → <b>Add to Home Screen</b>, open RiVL from its icon, then turn on reminders here.</p>`;
+        return `<p class="field-hint">On iPhone, notifications only work after RiVL is added to your Home Screen. Tap <b>Share</b> → <b>Add to Home Screen</b>, open RiVL from its icon, then turn them on here.</p>`;
       }
       if (!env.api) {
         return `<p class="field-hint">This browser can’t show RiVL notifications. On iPhone use the Home Screen app; on a computer try Chrome or Edge.</p>`;
       }
       const reminder = sanitizeReminder(state.reminder);
       const on = !!(reminder.enabled && reminder.subscription);
+      const alertsOn = !!(reminder.alerts && reminder.subscription);
       const permission = window.Notification.permission;
       const blocked = permission === 'denied';
       const status = on
@@ -4397,6 +4408,11 @@
         : blocked
           ? 'Blocked on this device'
           : 'One nudge a day if a quest is still open.';
+      const alertStatus = alertsOn
+        ? 'On · friends, duels, likes, and comments'
+        : blocked
+          ? 'Blocked on this device'
+          : 'Pushes when friends like or comment, add you, or duel you.';
       return `
         <div class="copy-card">
           <span class="rest-icon" aria-hidden="true">${svg('bell', 18)}</span>
@@ -4410,7 +4426,15 @@
           <label class="field-label" for="reminder-time" style="margin:0">Remind me at</label>
           <input class="input" id="reminder-time" type="time" value="${esc(reminder.time)}" data-reminder-time style="width:auto;min-width:120px" ${on ? '' : 'disabled'}>
         </div>
-        ${blocked && !on ? '<p class="field-hint" style="margin-top:8px">Notifications are blocked for RiVL on this device. Allow them in your device or browser settings, then reload.</p>' : ''}`;
+        <div class="copy-card" style="margin-top:12px">
+          <span class="rest-icon" aria-hidden="true">${svg('heart', 18)}</span>
+          <div class="copy-card-main">
+            <p class="tiny" style="font-weight:700">Activity alerts</p>
+            <p class="tiny muted">${alertStatus}</p>
+          </div>
+          <button class="btn ${alertsOn ? 'btn-secondary' : 'btn-primary'} btn-sm" type="button" data-action="toggle-alerts" ${blocked && !alertsOn ? 'disabled' : ''}>${alertsOn ? 'Turn off' : 'Turn on'}</button>
+        </div>
+        ${blocked && !on && !alertsOn ? '<p class="field-hint" style="margin-top:8px">Notifications are blocked for RiVL on this device. Allow them in your device or browser settings, then reload.</p>' : ''}`;
     }
     function refreshReminderSection() {
       const section = document.getElementById('reminder-section');
@@ -4425,36 +4449,26 @@
         );
       });
     }
-    async function enableReminder() {
+    async function ensurePushSubscription() {
       let permission = window.Notification.permission;
       if (permission === 'default') permission = await window.Notification.requestPermission();
       if (permission !== 'granted') {
         toast(permission === 'denied' ? 'Notifications are blocked. Allow them in your device or browser settings.' : 'Notifications were not allowed.', 'error', 'alert');
-        refreshReminderSection();
-        return;
+        return null;
       }
       let reg;
       try { reg = await reminderRegistration(); } catch (_) {
         toast('RiVL is still loading. Try again in a moment.', 'error', 'alert');
-        return;
+        return null;
       }
       let subscription = await reg.pushManager.getSubscription();
       if (!subscription) {
         subscription = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
       }
       const json = subscription.toJSON();
-      state.reminder = {
-        enabled: true,
-        time: sanitizeReminder(state.reminder).time,
-        tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-        subscription: { endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } },
-        updatedAt: nowMs()
-      };
-      saveState();
-      refreshReminderSection();
-      toast('Daily reminder on', 'success', 'bell');
+      return { endpoint: json.endpoint, keys: { p256dh: json.keys.p256dh, auth: json.keys.auth } };
     }
-    async function disableReminder() {
+    async function unsubscribePush() {
       try {
         if ('serviceWorker' in navigator) {
           const reg = await reminderRegistration();
@@ -4462,10 +4476,62 @@
           if (subscription) await subscription.unsubscribe();
         }
       } catch (_) {}
-      state.reminder = { ...sanitizeReminder(state.reminder), enabled: false, subscription: null, updatedAt: nowMs() };
+    }
+    async function enableReminder() {
+      const subscription = await ensurePushSubscription();
+      if (!subscription) {
+        refreshReminderSection();
+        return;
+      }
+      state.reminder = {
+        ...sanitizeReminder(state.reminder),
+        enabled: true,
+        tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+        subscription,
+        updatedAt: nowMs()
+      };
+      saveState();
+      refreshReminderSection();
+      toast('Daily reminder on', 'success', 'bell');
+    }
+    async function disableReminder() {
+      const current = sanitizeReminder(state.reminder);
+      const keepSub = !!(current.alerts && current.subscription);
+      if (!keepSub) await unsubscribePush();
+      state.reminder = { ...current, enabled: false, subscription: keepSub ? current.subscription : null, updatedAt: nowMs() };
       saveState();
       refreshReminderSection();
       toast('Daily reminder off', '', 'bell');
+    }
+    async function enableAlerts() {
+      const current = sanitizeReminder(state.reminder);
+      let subscription = current.subscription;
+      if (!subscription) {
+        subscription = await ensurePushSubscription();
+        if (!subscription) {
+          refreshReminderSection();
+          return;
+        }
+      }
+      state.reminder = {
+        ...current,
+        alerts: true,
+        tz: Intl.DateTimeFormat().resolvedOptions().timeZone || current.tz,
+        subscription,
+        updatedAt: nowMs()
+      };
+      saveState();
+      refreshReminderSection();
+      toast('Activity alerts on', 'success', 'bell');
+    }
+    async function disableAlerts() {
+      const current = sanitizeReminder(state.reminder);
+      const keepSub = !!(current.enabled && current.subscription);
+      if (!keepSub) await unsubscribePush();
+      state.reminder = { ...current, alerts: false, subscription: keepSub ? current.subscription : null, updatedAt: nowMs() };
+      saveState();
+      refreshReminderSection();
+      toast('Activity alerts off', '', 'bell');
     }
     async function toggleReminder() {
       const env = reminderEnv();
@@ -4476,6 +4542,16 @@
       const reminder = sanitizeReminder(state.reminder);
       if (reminder.enabled && reminder.subscription) await disableReminder();
       else await enableReminder();
+    }
+    async function toggleAlerts() {
+      const env = reminderEnv();
+      if (!env.api) {
+        toast('Notifications are not available on this device.', 'error', 'alert');
+        return;
+      }
+      const reminder = sanitizeReminder(state.reminder);
+      if (reminder.alerts && reminder.subscription) await disableAlerts();
+      else await enableAlerts();
     }
     function setReminderTime(value) {
       const time = typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : DEFAULT_REMINDER_TIME;
@@ -4489,31 +4565,24 @@
       openSheet({
         id: 'whats-new',
         eyebrow: "What's new",
-        title: 'Weeks, calendars, and wrapped',
+        title: 'Activity alerts and a cleaner profile',
         body: `
           <div class="inbox-item" style="border-top:0;padding-top:2px">
-            <span class="inbox-icon unread" aria-hidden="true">${svg('clock', 18)}</span>
+            <span class="inbox-icon unread" aria-hidden="true">${svg('heart', 18)}</span>
             <div class="inbox-main">
-              <p class="inbox-text"><strong>Weeks start on Sunday</strong></p>
-              <p class="tiny muted" style="margin-top:3px">History, weekly quests, and squad standings now follow a Sunday–Saturday week.</p>
+              <p class="inbox-text"><strong>Activity alerts on your phone</strong></p>
+              <p class="tiny muted" style="margin-top:3px">Turn on Activity alerts in Settings to get notified when friends like or comment on your posts, add you, or send duel updates. They also show up in your inbox.</p>
             </div>
           </div>
           <div class="inbox-item">
-            <span class="inbox-icon" aria-hidden="true">${svg('calendar', 18)}</span>
+            <span class="inbox-icon" aria-hidden="true">${svg('settings', 18)}</span>
             <div class="inbox-main">
-              <p class="inbox-text"><strong>A full calendar in Tasks</strong></p>
-              <p class="tiny muted" style="margin-top:3px">Switch the day strip from Week to Calendar to see a whole month and jump to any day.</p>
-            </div>
-          </div>
-          <div class="inbox-item">
-            <span class="inbox-icon" aria-hidden="true">${svg('spark', 18)}</span>
-            <div class="inbox-main">
-              <p class="inbox-text"><strong>Week wrapped</strong></p>
-              <p class="tiny muted" style="margin-top:3px">When a week ends, opening the app shows a recap of your XP, check-ins, and best day.</p>
+              <p class="inbox-text"><strong>Settings in your profile corner</strong></p>
+              <p class="tiny muted" style="margin-top:3px">Settings now sit behind the gear in the top-right of your profile in You. Tap your player ID to copy it.</p>
             </div>
           </div>`,
         footer: `
-          <button class="btn btn-primary btn-block" type="button" data-action="whats-new-calendar" data-autofocus>Open Tasks</button>
+          <button class="btn btn-primary btn-block" type="button" data-action="whats-new-settings" data-autofocus>Open Settings</button>
           <button class="btn btn-ghost btn-block" type="button" data-action="close-sheet">Got it</button>`
       });
     }
@@ -4721,6 +4790,8 @@
       if (action === 'friend_request' || action === 'friend_request_accepted') return action === 'friend_request' ? 'userPlus' : 'users';
       if (action === 'duel_invite') return 'swords';
       if (action === 'duel_accepted' || action === 'duel_declined' || action === 'duel_finished') return 'trophy';
+      if (action === 'post_like') return 'heart';
+      if (action === 'post_comment') return 'message';
       return 'bell';
     }
     function inboxTitle(item) {
@@ -4733,15 +4804,27 @@
         case 'duel_accepted': return `${name} accepted your duel. Scores are live.`;
         case 'duel_declined': return `${name} declined the duel.`;
         case 'duel_finished': return `${name} closed your duel.`;
+        case 'post_like': return `${name} liked your post.`;
+        case 'post_comment': {
+          const text = item.message || '';
+          if (!text) return `${name} commented on your post.`;
+          return `${name} commented: “${text.length > 70 ? `${text.slice(0, 69)}…` : text}”`;
+        }
         default: return item.message || 'RiVL update';
       }
+    }
+    function inboxPriority(item) {
+      return (item.action === 'friend_request' || item.action === 'duel_invite') && !item.resolved ? 1 : 0;
+    }
+    function sortInboxItems(list) {
+      return list.slice().sort((a, b) => (inboxPriority(b) - inboxPriority(a)) || (b.createdAt - a.createdAt));
     }
     function inboxBody() {
       if (!inboxItems.length) {
         return `<div class="empty-state">
           ${svg('bell', 26)}
           <h3>You're all caught up</h3>
-          <p>Friend requests, squad news, and duel invitations land here.</p>
+          <p>Friend requests, duel invites, likes, and comments land here.</p>
         </div>`;
       }
       return `
@@ -4749,6 +4832,7 @@
           ${inboxItems.map((item) => {
             const canAcceptFriend = item.action === 'friend_request' && !item.resolved;
             const canAcceptDuel = item.action === 'duel_invite' && !item.resolved && item.duelId;
+            const isPost = item.action === 'post_like' || item.action === 'post_comment';
             return `
               <li class="inbox-item">
                 <span class="inbox-icon ${item.read ? '' : 'unread'}" aria-hidden="true">${svg(inboxIcon(item.action), 18)}</span>
@@ -4764,6 +4848,10 @@
                     <div class="inbox-actions">
                       <button class="btn btn-primary btn-sm" type="button" data-action="accept-duel" data-duel="${esc(item.duelId)}" data-inbox="${esc(item.id)}">Accept duel</button>
                       <button class="btn btn-ghost btn-sm" type="button" data-action="decline-duel" data-duel="${esc(item.duelId)}" data-inbox="${esc(item.id)}">Decline</button>
+                    </div>` : ''}
+                  ${isPost ? `
+                    <div class="inbox-actions">
+                      <button class="btn btn-ghost btn-sm" type="button" data-action="inbox-open-feed" data-key="${esc(item.postKey || '')}" ${item.action === 'post_comment' ? 'data-comment="1"' : ''}>View in feed</button>
                     </div>` : ''}
                 </div>
                 ${item.read ? '' : '<span class="unread-dot" aria-hidden="true"></span>'}
@@ -4786,6 +4874,26 @@
       const node = document.getElementById('inbox-body');
       if (!node) return;
       node.innerHTML = inboxBody();
+    }
+    function parsePostKey(key) {
+      const raw = String(key || '');
+      const cut = raw.indexOf(':');
+      if (cut <= 0 || cut >= raw.length - 1) return null;
+      return { ownerId: raw.slice(0, cut), postId: raw.slice(cut + 1) };
+    }
+    function safeInboxPostId(postId) {
+      return String(postId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'post';
+    }
+    function notifyPostActivity(ownerId, inboxId, fields) {
+      if (!fb || !uid || !ownerId || ownerId === uid || ownerId === 'me') return;
+      fb.setDoc(fb.doc(fb.db, 'users', ownerId, 'inbox', inboxId), {
+        ...fields,
+        fromUid: uid,
+        fromName: state.displayName,
+        read: false,
+        resolved: false,
+        createdAt: fb.serverTimestamp()
+      }).catch((error) => console.warn('Inbox notice failed', error));
     }
 
     function readPostPhoto(file) {
@@ -5276,6 +5384,14 @@
         case 'open-inbox':
           openInboxSheet();
           break;
+        case 'inbox-open-feed': {
+          const key = dataset.key || '';
+          if (key && dataset.comment === '1') openComments.add(key);
+          closeSheet(false);
+          switchTab('home');
+          renderFeed();
+          break;
+        }
         case 'open-settings':
           openSettingsSheet();
           break;
@@ -5288,15 +5404,21 @@
             refreshReminderSection();
           }
           break;
+        case 'toggle-alerts':
+          try {
+            await toggleAlerts();
+          } catch (error) {
+            console.warn('Alerts toggle failed', error);
+            toast('Could not update notifications. Try again.', 'error', 'alert');
+            refreshReminderSection();
+          }
+          break;
         case 'open-whats-new':
           openWhatsNewSheet();
           break;
-        case 'whats-new-calendar':
+        case 'whats-new-settings':
           closeSheet(false);
-          dayPickerMode = 'calendar';
-          calendarMonth = selectedDate.slice(0, 7);
-          renderTasks();
-          switchTab('tasks');
+          openSettingsSheet();
           break;
         case 'open-profile': {
           const profileUid = dataset.uid || '';
@@ -5453,8 +5575,18 @@
           const key = dataset.key || '';
           if (!key) break;
           const existing = (state.likes || []).findIndex((like) => like.postKey === key);
-          if (existing >= 0) state.likes.splice(existing, 1);
-          else state.likes = [...(state.likes || []), { postKey: key, at: nowMs() }].slice(-500);
+          if (existing >= 0) {
+            state.likes.splice(existing, 1);
+          } else {
+            state.likes = [...(state.likes || []), { postKey: key, at: nowMs() }].slice(-500);
+            const target = parsePostKey(key);
+            if (target) {
+              notifyPostActivity(target.ownerId, `like_${uid || 'me'}_${safeInboxPostId(target.postId)}`, {
+                action: 'post_like',
+                postKey: key.slice(0, 120)
+              });
+            }
+          }
           saveState();
           break;
         }
@@ -5705,8 +5837,17 @@
         const key = String(data.get('key') || '').slice(0, 120);
         const text = String(data.get('text') || '').trim().slice(0, 140);
         if (!key || !text) return;
-        state.comments = [...(state.comments || []), { id: randomToken(8), postKey: key, text, at: nowMs() }].slice(-300);
+        const commentId = randomToken(8);
+        state.comments = [...(state.comments || []), { id: commentId, postKey: key, text, at: nowMs() }].slice(-300);
         openComments.add(key);
+        const target = parsePostKey(key);
+        if (target) {
+          notifyPostActivity(target.ownerId, `cmt_${uid || 'me'}_${commentId}`, {
+            action: 'post_comment',
+            postKey: key,
+            text
+          });
+        }
         saveState();
         return;
       }
@@ -5902,7 +6043,8 @@
         action,
         fromUid: raw?.fromUid || raw?.senderId || '',
         fromName: raw?.fromName || raw?.fromDisplayName || '',
-        message: raw?.message || raw?.text || '',
+        message: String(raw?.message || raw?.text || '').slice(0, 140),
+        postKey: typeof raw?.postKey === 'string' ? raw.postKey.slice(0, 120) : '',
         duration: Number(raw?.duration) || 0,
         friendRequestId: raw?.friendRequestId || (raw?.fromUid ? `${raw.fromUid}_${uid}` : ''),
         duelId: raw?.duelId || raw?.duelID || '',
@@ -6030,10 +6172,7 @@
       if (!fb || !uid) return;
       if (inboxUnsub) inboxUnsub();
       inboxUnsub = fb.onSnapshot(fb.collection(fb.db, 'users', uid, 'inbox'), (snap) => {
-        inboxItems = snap.docs
-          .map((entry) => normalizeInboxItem(entry.id, entry.data()))
-          .sort((a, b) => b.createdAt - a.createdAt)
-          .slice(0, INBOX_LIMIT);
+        inboxItems = sortInboxItems(snap.docs.map((entry) => normalizeInboxItem(entry.id, entry.data()))).slice(0, INBOX_LIMIT);
         renderHeaderStats();
         renderInboxSheetIfOpen();
         processSocialNotices();
@@ -6347,7 +6486,7 @@
     }
     function updateInboxItemLocal(id, patch) {
       if (!id) return;
-      inboxItems = inboxItems.map((item) => (item.id === id ? { ...item, ...patch } : item));
+      inboxItems = sortInboxItems(inboxItems.map((item) => (item.id === id ? { ...item, ...patch } : item)));
       renderHeaderStats();
       renderInboxSheetIfOpen();
     }

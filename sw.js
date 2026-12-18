@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rivl-v29';
+const CACHE_NAME = 'rivl-v30';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {

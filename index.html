@@ -1690,6 +1690,8 @@
     const INBOX_LIMIT = 30;
     const VAPID_PUBLIC_KEY = 'BFRWEGwfeaik3rCySEq8xOdSLcbR2eSTCnjn_vUb3aYJ6Wl8hCB4FPfwGGxu0X7gDtVAf9b9BVurve8Hz6orDlo';
     const DEFAULT_REMINDER_TIME = '20:00';
+    const WHATS_NEW_VERSION = 'reminders-1';
+    const WHATS_NEW_SEEN_KEY = 'rivl_whats_new_seen';
 
     const BLUEPRINT = [
       {
@@ -4249,6 +4251,56 @@
       refreshReminderSection();
     }
 
+    function openWhatsNewSheet() {
+      try { localStorage.setItem(WHATS_NEW_SEEN_KEY, WHATS_NEW_VERSION); } catch (_) {}
+      const env = reminderEnv();
+      const reminderCopy = env.ios && !env.standalone
+        ? 'Add RiVL to your Home Screen (Share → Add to Home Screen), then turn reminders on in Settings → Notifications.'
+        : 'A nudge when a quest is still open. Turn it on in Settings → Notifications.';
+      openSheet({
+        id: 'whats-new',
+        eyebrow: "What's new",
+        title: 'Daily reminders are here',
+        body: `
+          <div class="inbox-item" style="border-top:0;padding-top:2px">
+            <span class="inbox-icon unread" aria-hidden="true">${svg('bell', 18)}</span>
+            <div class="inbox-main">
+              <p class="inbox-text"><strong>Daily reminders</strong></p>
+              <p class="tiny muted" style="margin-top:3px">${reminderCopy}</p>
+            </div>
+          </div>
+          <div class="inbox-item">
+            <span class="inbox-icon" aria-hidden="true">${svg('clock', 18)}</span>
+            <div class="inbox-main">
+              <p class="inbox-text"><strong>At a time that suits you</strong></p>
+              <p class="tiny muted" style="margin-top:3px">One reminder a day, only if a quest is still open. Rest days stay quiet.</p>
+            </div>
+          </div>
+          <div class="inbox-item">
+            <span class="inbox-icon" aria-hidden="true">${svg('edit', 18)}</span>
+            <div class="inbox-main">
+              <p class="inbox-text"><strong>Quests worth a second look</strong></p>
+              <p class="tiny muted" style="margin-top:3px">Every quest can carry a description, and a deleted fixed quest waits in Manage quests → Deleted, ready to restore.</p>
+            </div>
+          </div>`,
+        footer: `
+          <button class="btn btn-primary btn-block" type="button" data-action="whats-new-reminders" data-autofocus>Set up reminders</button>
+          <button class="btn btn-ghost btn-block" type="button" data-action="close-sheet">Not now</button>`
+      });
+    }
+    function maybeShowWhatsNew() {
+      let seen = false;
+      try { seen = localStorage.getItem(WHATS_NEW_SEEN_KEY) === WHATS_NEW_VERSION; } catch (_) {}
+      if (seen) return;
+      const returning = (Number(state.totalXP) || 0) > 0 || Object.keys(state.days || {}).length > 0 || (state.extras || []).length > 0 || state.displayName !== 'You';
+      if (!returning) {
+        try { localStorage.setItem(WHATS_NEW_SEEN_KEY, WHATS_NEW_VERSION); } catch (_) {}
+        return;
+      }
+      if (!sheetRoot.hidden || !levelupRoot.hidden) return;
+      openWhatsNewSheet();
+    }
+
     function openSettingsSheet() {
       draftAvatar = state.avatarId;
       openSheet({
@@ -4284,7 +4336,8 @@
           <section class="sheet-section" id="reminder-section" aria-labelledby="reminder-section-title" style="margin-top:20px">
             <h3 class="sheet-section-title" id="reminder-section-title">Notifications</h3>
             ${reminderSectionHtml()}
-          </section>`
+          </section>
+          <button class="btn btn-ghost btn-block" type="button" data-action="open-whats-new">${svg('spark', 16)} What's new in RiVL</button>`
       });
     }
 
@@ -4898,6 +4951,17 @@
             toast('Could not update reminders. Try again.', 'error', 'alert');
             refreshReminderSection();
           }
+          break;
+        case 'open-whats-new':
+          openWhatsNewSheet();
+          break;
+        case 'whats-new-reminders':
+          closeSheet(false);
+          openSettingsSheet();
+          window.setTimeout(() => {
+            const section = document.getElementById('reminder-section');
+            if (section) section.scrollIntoView({ block: 'center' });
+          }, 120);
           break;
         case 'open-profile': {
           const profileUid = dataset.uid || '';
@@ -6255,6 +6319,7 @@
     renderRoute();
     renderAll();
     initFirebase();
+    window.setTimeout(maybeShowWhatsNew, 900);
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) ensureDailyRollover();

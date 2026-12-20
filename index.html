@@ -7,7 +7,8 @@
 <meta name="description" content="Track daily habits, earn XP, and compete with friends in squads and 1v1 duels.">
 <meta name="theme-color" content="#0A1230">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="icon" href="./assets/rivl-icon-512.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="./assets/rivl-icon-180.png" sizes="180x180">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -221,11 +222,9 @@
   }
   .brand-mark {
     width: 38px; height: 38px;
-    display: grid; place-items: center;
-    border-radius: 12px;
-    background: var(--grad);
-    box-shadow: 0 8px 20px -10px rgba(255, 107, 43, .8);
-    color: var(--ink-on-gradient);
+    display: block;
+    flex: none;
+    object-fit: contain;
   }
   .brand-word {
     font-family: var(--font-display);
@@ -1645,8 +1644,7 @@
   .top-actions { display: flex; align-items: center; gap: 8px; justify-self: end; margin-left: 0; }
   .top-actions .sync-pill, .top-left .sync-pill { display: none; }
   .brand { justify-self: center; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; text-decoration: none; border-radius: 14px; }
-  .brand-mark { width: 52px; height: 52px; display: block; border-radius: 50%; background: none; box-shadow: none; color: inherit; }
-  .brand-mark svg { display: block; width: 52px; height: 52px; }
+  .brand-mark { width: 52px; height: 52px; }
   .brand-word { font-family: var(--font-d); font-weight: 400; font-size: 1.5rem; letter-spacing: -.015em; color: var(--text); }
   .brand-word b { color: var(--accent); font-weight: 600; }
   .topbar .brand-word { display: none; }
@@ -1672,6 +1670,16 @@
   .home-grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
   .home-col { display: grid; gap: 14px; align-content: start; min-width: 0; }
   .home-col:empty { display: none; }
+  .home-col > *:empty { display: none; }
+  @media (max-width: 899px) {
+    .home-col { display: contents; }
+    #hero-slot { order: 1; }
+    #week-slot { order: 2; }
+    #squad-slot { order: 3; }
+    #upnext-slot { order: 4; }
+    #duel-slot { order: 5; }
+    #feed-slot { order: 6; }
+  }
 
   /* Pill bottom nav */
   .tabbar {
@@ -1897,27 +1905,33 @@
   .dl .bar.lav i { background: var(--lav); }
 
   /* Feed */
+  .feed-add { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--text2); cursor: pointer; }
+  .feed-add:hover { background: var(--field); color: var(--text); }
   .feed-list { display: grid; gap: 0; list-style: none; margin: 0; padding: 0; }
-  .feed-item { padding: 12px 0; border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
+  .feed-list-cards { gap: 10px; }
+  .feed-list-cards .feed-item,
+  .feed-list-cards .feed-item:first-child { padding: 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 16px; }
+  .feed-item { display: grid; gap: 6px; margin: 0; padding: 14px 0 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
   .feed-item:first-child { border-top: 0; padding-top: 2px; }
   .feed-head { display: flex; align-items: center; gap: 10px; }
-  .feed-head .avatar { width: 36px; height: 36px; font-size: 1.05rem; }
+  .feed-head .avatar { width: 32px; height: 32px; font-size: .95rem; }
   .feed-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .feed-name { font-weight: 600; font-size: .88rem; color: var(--text); }
-  .feed-sub { color: var(--text2); font-size: .72rem; }
-  .feed-xp { color: var(--accent); font-weight: 600; font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; background: none; border: 0; padding: 0; }
-  .feed-photo { display: block; width: 100%; max-height: 320px; object-fit: cover; border-radius: 14px; margin-top: 10px; border: 1px solid var(--line); }
-  .feed-body { margin-top: 6px; }
-  .feed-body .feed-actions { margin-left: -10px; }
-  .feed-caption { font-size: .9rem; color: var(--text); overflow-wrap: anywhere; }
-  .feed-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .feed-sub { color: var(--text2); font-size: .74rem; }
+  .feed-xp { flex: none; margin-left: auto; color: var(--accent); font-weight: 600; font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; background: none; border: 0; padding: 0; }
+  .feed-photo { display: block; width: 100%; max-height: 320px; object-fit: cover; border-radius: 14px; margin-top: 2px; border: 1px solid var(--line); }
+  .feed-body { display: grid; gap: 6px; margin-top: 0; }
+  .feed-caption { margin: 0; font-size: .88rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+  .feed-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
   .feed-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--line); font-size: .7rem; color: var(--text2); font-weight: 500; }
-  .feed-actions { display: flex; gap: 14px; margin-top: 6px; margin-left: -2px; }
+  .feed-actions { display: flex; align-items: center; gap: 2px; margin: 2px 0 0 -8px; }
   .feed-counts { color: var(--text2); font-size: .74rem; margin-top: 2px; }
-  .feed-action { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 6px 2px; background: none; border: 0; color: var(--text2); font-size: .78rem; font-weight: 600; cursor: pointer; border-radius: 8px; }
+  .feed-action { display: inline-flex; align-items: center; gap: 6px; height: auto; min-height: 36px; min-width: 0; padding: 0 8px; background: none; border: 0; color: var(--text2); font-size: .78rem; font-weight: 600; cursor: pointer; border-radius: 10px; }
+  .feed-action:hover { background: var(--field); color: var(--text); }
   .feed-action.is-liked { color: var(--accent); }
+  .feed-action.is-liked svg { fill: currentColor; }
   .feed-action svg { width: 17px; height: 17px; }
-  .feed-comments { margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: var(--surface2); display: grid; gap: 6px; font-size: .8rem; }
+  .feed-comments { margin-top: 2px; padding: 10px 12px; border-radius: 14px; background: var(--surface2); display: grid; gap: 6px; font-size: .8rem; }
   .sec-h .a { text-decoration: none; cursor: pointer; }
   .home-date { color: var(--text2); font-size: .8rem; letter-spacing: .02em; }
   .feed-comment { color: var(--text2); }
@@ -1929,8 +1943,9 @@
   .feed-empty h3 { font-family: var(--font-d); font-size: 1.1rem; font-weight: 400; }
 
   /* Tasks summary + calendar */
-  .pillar-chips { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 12px 0; }
-  .pillar-chip { display: inline-flex; align-items: center; gap: 6px; font-size: .76rem; color: var(--text2); }
+  .pillar-chips { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0; }
+  .pillar-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; font-size: .76rem; font-weight: 500; color: var(--text2); }
+  .pillar-chip .dot { width: 7px; height: 7px; }
   .pillar-chip b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
   .cal-t { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 10px; }
   .cal-t .ct { flex: 1; text-align: center; min-width: 0; }
@@ -1979,9 +1994,14 @@
 
   /* Manage rows */
   .manage-group + .manage-group { margin-top: 8px; }
-  .manage-head { display: flex; align-items: center; gap: 8px; padding: 10px 0 4px; }
-  .manage-head h3 { font-family: var(--font-d); font-size: 1.05rem; font-weight: 400; letter-spacing: -.01em; }
+  .manage-filter { display: inline-flex; align-items: center; gap: 6px; }
+  .manage-filter .dot { width: 7px; height: 7px; }
+  .manage-filter-count { font-variant-numeric: tabular-nums; color: var(--text2); }
+  .manage-filter[aria-pressed="true"] .manage-filter-count { color: var(--accent); }
+  .manage-head { display: flex; align-items: center; gap: 8px; padding: 12px 0 4px; }
+  .manage-head h3 { flex: 1; min-width: 0; font-family: var(--font-d); font-size: 1.15rem; font-weight: 400; letter-spacing: -.01em; }
   .manage-head .dot { width: 7px; height: 7px; }
+  .manage-head .ct { color: var(--text2); font-size: .78rem; font-variant-numeric: tabular-nums; }
   .manage-row { border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent); }
   .manage-row:first-child { border-top: 0; }
   .manage-row .hrw { cursor: pointer; }
@@ -2007,10 +2027,6 @@
   .ytile { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 8px; text-align: center; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
   .ytile b { display: block; font-family: var(--font-d); font-size: 1.5rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .ytile span { display: block; color: var(--text2); font-size: .72rem; margin-top: 3px; }
-  .post-card { padding: 12px 0; border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
-  .post-card:first-child { border-top: 0; padding-top: 2px; }
-  .post-card .feed-body { padding-left: 46px; }
-  .post-card .feed-actions { margin-left: -46px; }
   .wbars { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; align-items: end; margin-top: 12px; }
   .wbc { display: grid; justify-items: center; gap: 6px; }
   .wb { width: 100%; max-width: 22px; height: 86px; border-radius: 7px; background: var(--surface2); border: 1px solid var(--line); display: flex; align-items: flex-end; overflow: hidden; }
@@ -2157,7 +2173,7 @@
     .top-actions { order: 3; margin-left: auto; justify-self: auto; }
     .app-shell { max-width: 1120px; padding: 92px 28px 72px; }
     #page-home { max-width: none; margin-inline: 0; }
-    #page-tasks, #page-arena, #page-history, #page-you { max-width: 560px; width: 100%; margin-inline: auto; }
+    #page-tasks, #page-arena, #page-you { max-width: 560px; width: 100%; margin-inline: auto; }
     .home-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
     .tabbar { top: calc(14px + env(safe-area-inset-top)); bottom: auto; box-shadow: 0 12px 34px -14px rgba(5, 8, 25, .55); }
     .toast-stack { bottom: calc(28px + env(safe-area-inset-bottom)); }
@@ -2209,17 +2225,7 @@
       </button>
     </div>
     <a class="brand" href="#home" aria-label="RiVL home">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 52 52" width="52" height="52">
-          <defs>
-            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent2)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient>
-          </defs>
-          <circle cx="26" cy="26" r="24" fill="var(--surface)" stroke="url(#lg)" stroke-width="2"/>
-          <circle cx="26" cy="26" r="19.5" fill="none" stroke="var(--contour2)" stroke-width="1" stroke-dasharray="1.5 4"/>
-          <path d="M13 35L21 18l5 9 4-7 9 15" fill="none" stroke="var(--text)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="33" cy="15" r="2" fill="var(--accent2)"/>
-        </svg>
-      </span>
+      <img class="brand-mark" src="./assets/rivl-mark.png" alt="" aria-hidden="true">
       <span class="brand-word">Ri<b>V</b>L</span>
     </a>
     <div class="top-actions">
@@ -2227,7 +2233,6 @@
         <span class="sync-dot" aria-hidden="true"></span>
         <span class="sync-label" id="sync-label">Connecting…</span>
       </span>
-      <button class="icon-btn" type="button" id="theme-toggle" data-action="toggle-theme" aria-label="Switch appearance"></button>
       <button class="icon-btn" type="button" data-action="open-inbox" aria-label="Notifications">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg>
         <span class="badge" id="inbox-badge" hidden>0</span>
@@ -2252,10 +2257,10 @@
       <div class="home-col">
         <div id="hero-slot"></div>
         <div id="week-slot"></div>
-        <div id="upnext-slot"></div>
       </div>
       <div class="home-col">
         <div id="squad-slot"></div>
+        <div id="upnext-slot"></div>
         <div id="duel-slot"></div>
         <div id="feed-slot"></div>
       </div>
@@ -2355,46 +2360,10 @@
     <div id="arena-friends" class="stack" role="tabpanel" aria-label="Friends" hidden></div>
   </section>
 
-  <section class="page" id="page-history" aria-labelledby="history-title" hidden>
-    <div class="page-head">
-      <div>
-        <h1 id="history-title">History</h1>
-        <p class="page-sub" id="history-sub">Every check-in, kept.</p>
-      </div>
-      <div class="head-actions">
-        <button class="btn btn-secondary btn-sm" type="button" id="week-review-btn" data-action="open-week-review">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
-          <span id="week-review-label">Week review</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="card card-tight week-pager">
-      <button class="xb" type="button" data-action="history-prev" aria-label="Previous week">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-      </button>
-      <div class="pager-label">
-        <b id="history-week-label">Week 1</b>
-        <span id="history-range">Nov 30 – Dec 6</span>
-      </div>
-      <button class="xb" type="button" data-action="history-next" aria-label="Next week">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-      </button>
-    </div>
-
-    <div class="utabs compact" id="history-tabs" style="--n:3;--i:0" role="tablist" aria-label="History view">
-      <button type="button" role="tab" data-action="history-view" data-view="quests" aria-selected="true">Habits</button>
-      <button type="button" role="tab" data-action="history-view" data-view="totals" aria-selected="false">Totals</button>
-      <button type="button" role="tab" data-action="history-view" data-view="squad" aria-selected="false">Squad</button>
-    </div>
-
-    <div id="history-body" class="stack"></div>
-  </section>
-
   <section class="page" id="page-you" aria-labelledby="you-title" hidden>
     <div class="page-head">
       <div>
-        <h1 id="you-title">You</h1>
+        <h1 id="you-title">Profile</h1>
         <p class="page-sub">Achievements, posts, and stats.</p>
       </div>
     </div>
@@ -2415,13 +2384,9 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5M14 5h5v5M5 5l14 14"/><path d="M5 19l4-4M19 19l-4-4"/></svg>
     <span>Arena</span>
   </a>
-  <a class="tab" href="#history" data-tab="history">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
-    <span>History</span>
-  </a>
   <a class="tab" href="#you" data-tab="you">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>
-    <span>You</span>
+    <span>Profile</span>
   </a>
 </nav>
 
@@ -3093,7 +3058,6 @@
     let activeTab = 'home';
     let taskView = 'checkin';
     let arenaView = 'squads';
-    let historyView = 'quests';
     let historyOffset = 0;
     let arenaBoard = 'week';
     let manageFilter = 'all';
@@ -3141,12 +3105,6 @@
       document.documentElement.dataset.theme = resolved;
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', resolved === 'light' ? '#F6EFE6' : '#0A1230');
-      const toggle = document.getElementById('theme-toggle');
-      if (toggle) {
-        const isLight = resolved === 'light';
-        toggle.innerHTML = svg(isLight ? 'moon' : 'sun', 20);
-        toggle.setAttribute('aria-label', isLight ? 'Switch to Night appearance' : 'Switch to Dawn appearance');
-      }
       document.querySelectorAll('[data-theme-chip]').forEach((chip) => {
         chip.setAttribute('aria-pressed', String(chip.dataset.themeChip === resolved));
       });
@@ -3492,9 +3450,7 @@
         eyebrow: options.eyebrow || 'Please confirm',
         title: options.title || 'Are you sure?',
         body: `<p class="muted" style="font-size:.9rem">${esc(options.message || '')}</p>`,
-        footer: `
-          <button class="btn ${options.danger ? 'btn-danger' : 'btn-primary'} btn-block" type="button" data-action="confirm-yes">${esc(options.confirmLabel || 'Confirm')}</button>
-          <button class="btn btn-ghost btn-block" type="button" data-action="close-sheet">Cancel</button>`
+        footer: `<button class="btn ${options.danger ? 'btn-danger' : 'btn-primary'} btn-block" type="button" data-action="confirm-yes">${esc(options.confirmLabel || 'Confirm')}</button>`
       });
       confirmHandler = options.onConfirm;
     }
@@ -3502,9 +3458,10 @@
     // ------------------------------------------------------------
     // Routing
     // ------------------------------------------------------------
-    const TABS = ['home', 'tasks', 'arena', 'history', 'you'];
+    const TABS = ['home', 'tasks', 'arena', 'you'];
     function tabFromHash() {
       const value = location.hash.replace('#', '');
+      if (value === 'history') return 'you';
       return TABS.includes(value) ? value : 'home';
     }
     function renderRoute() {
@@ -3518,7 +3475,7 @@
           else link.removeAttribute('aria-current');
         }
       });
-      const titles = { home: 'Today', tasks: 'Habits', arena: 'Arena', history: 'History', you: 'You' };
+      const titles = { home: 'Today', tasks: 'Habits', arena: 'Arena', you: 'Profile' };
       document.title = `${titles[activeTab]} · RiVL`;
     }
     function switchTab(tab) {
@@ -3530,6 +3487,7 @@
       }
     }
     function onRouteChanged() {
+      if (location.hash.replace('#', '') === 'history') youTab = 'history';
       renderRoute();
       if (activeTab === 'home') {
         if (activeSquadSummary()) ensureSquadData(false);
@@ -3539,7 +3497,6 @@
         if (arenaView === 'squads') ensureSquadData(false);
         if (arenaView === 'duels') ensureFriendProfiles(false);
       }
-      if (activeTab === 'history' && historyView === 'squad') ensureSquadData(false);
       if (activeTab === 'you') renderYou();
       window.scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' });
     }
@@ -3687,7 +3644,24 @@
       const slot = document.getElementById('squad-slot');
       if (!slot) return;
       const active = activeSquadSummary();
-      if (!active) { slot.innerHTML = ''; return; }
+      if (!active) {
+        slot.innerHTML = `
+          <section class="card" aria-labelledby="home-squad-title">
+            <div class="sec-h">
+              <h2 id="home-squad-title">Squad standings</h2>
+              <button class="a" type="button" data-action="go-arena-squads">Open Arena</button>
+            </div>
+            <div class="feed-empty">
+              <h3>No squad yet</h3>
+              <p class="tiny muted">Create or join a squad to see the weekly leaderboard here.</p>
+              <div class="row2" style="margin-top:12px">
+                <button class="btn btn-primary btn-sm" type="button" data-action="open-squad" data-mode="create">Create squad</button>
+                <button class="btn btn-secondary btn-sm" type="button" data-action="open-squad" data-mode="join">Join squad</button>
+              </div>
+            </div>
+          </section>`;
+        return;
+      }
       const cached = socialCache.squad && socialCache.squad.id === active.id ? socialCache.squad : null;
       const members = cached?.members || [{
         id: state.uid || 'me',
@@ -3933,9 +3907,9 @@
       const myLikes = new Set((state.likes || []).map((like) => like.postKey));
       slot.innerHTML = `
         <section class="card" aria-labelledby="feed-title">
-          <div class="sec-h">
+          <div class="sec-h" style="align-items:center">
             <h2 id="feed-title">Friends today</h2>
-            <button class="icon-btn" type="button" data-action="open-post" aria-label="Create a post" style="width:38px;height:38px;border-radius:12px">${svg('plus', 18)}</button>
+            <button class="feed-add" type="button" data-action="open-post" aria-label="Create a post">${svg('plus', 18)}</button>
           </div>
           ${entries.length
             ? `<ul class="feed-list">${entries.map((entry) => feedItemMarkup(entry, social, myLikes)).join('')}</ul>`
@@ -4023,13 +3997,14 @@
       if (restSlot) {
         if (isToday) {
           restSlot.innerHTML = isWeeklyRestDay(today) ? `
-            <div class="rest-card is-active" role="status">
+            <button class="rest-card is-active" type="button" data-action="open-rest-day">
               <span class="rest-icon" aria-hidden="true">${svg('moon', 19)}</span>
               <span class="rest-copy">
                 <span class="rest-title">Rest day · ${esc(DAY_NAMES[weekdayIndex(today)])}</span>
-                <span class="rest-sub">Your weekly rest day protects your streak.</span>
+                <span class="rest-sub">Your weekly rest day protects your streak. Tap to change.</span>
               </span>
-            </div>` : `
+              ${svg('chevronRight', 18)}
+            </button>` : `
             <button class="rest-card ${record.restDay ? 'is-active' : ''}" type="button" data-action="toggle-rest">
               <span class="rest-icon" aria-hidden="true">${svg(record.restDay ? 'moon' : 'shield', 19)}</span>
               <span class="rest-copy">
@@ -4240,12 +4215,15 @@
       const categoryCount = (id) => effectiveBlueprint.filter((task) => task.category === id).length + extras.filter((extra) => extra.category === id).length;
       const filters = [
         { id: 'all', name: 'All', count: totalCount },
-        ...BLUEPRINT.map((category) => ({ id: category.id, name: category.name, count: categoryCount(category.id) })),
-        ...(effectiveBlueprint.some((task) => task.category === 'custom') || extras.some((extra) => extra.category === 'custom') ? [{ id: 'custom', name: 'Custom', count: categoryCount('custom') }] : []),
+        ...BLUEPRINT.map((category) => ({ id: category.id, name: category.name, count: categoryCount(category.id), tone: category.tone })),
+        ...(effectiveBlueprint.some((task) => task.category === 'custom') || extras.some((extra) => extra.category === 'custom') ? [{ id: 'custom', name: 'Custom', count: categoryCount('custom'), tone: 'custom' }] : []),
         ...(removedQuests.length ? [{ id: 'removed', name: 'Deleted', count: removedQuests.length }] : [])
       ];
       document.getElementById('manage-filters').innerHTML = filters.map((filter) => `
-        <button class="chip" type="button" data-action="manage-filter" data-filter="${filter.id}" aria-pressed="${manageFilter === filter.id}">${esc(filter.name)} ${filter.count}</button>`).join('');
+        <button class="chip pill manage-filter" type="button" data-action="manage-filter" data-filter="${filter.id}" aria-pressed="${manageFilter === filter.id}">
+          ${filter.tone ? `<span class="dot ${filter.tone}" aria-hidden="true"></span>` : ''}
+          <span>${esc(filter.name)}</span><b class="manage-filter-count">${filter.count}</b>
+        </button>`).join('');
 
       const extraRows = (id) => extras.filter((extra) => extra.category === id).map((extra) => ({
         questId: extra.id,
@@ -4296,9 +4274,9 @@
       document.getElementById('manage-list').innerHTML = groups.map((group) => `
         <div class="manage-group">
           <div class="manage-head">
-            <span class="category-icon ${group.tone}" style="width:26px;height:26px;border-radius:8px;font-size:.8rem" aria-hidden="true">${esc(group.icon)}</span>
+            <span class="dot ${group.tone}" aria-hidden="true"></span>
             <h3>${esc(group.name)}</h3>
-            <span class="count-pill" style="margin-left:auto">${group.tasks.length}</span>
+            <span class="ct">${group.tasks.length}</span>
           </div>
           ${group.tasks.length ? `<ul>
             ${group.tasks.map((task) => `
@@ -4837,68 +4815,29 @@
     }
 
     function youHistoryPanel() {
-      const today = todayKey();
-      const currentKeys = weekKeysFrom(currentWeekStart());
-      const currentWeek = { start: currentKeys[0], end: currentKeys[6], keys: currentKeys, eligible: currentKeys.filter((key) => key <= today) };
-      const stats = historyStats(currentWeek);
-      const bars = [];
-      for (let offset = -7; offset <= 0; offset += 1) {
-        const start = addDays(currentWeekStart(), offset * 7);
-        const keys = weekKeysFrom(start);
-        const week = { start, end: keys[6], keys, eligible: keys.filter((key) => key <= today) };
-        const weekStats = historyStats(week);
-        const pct = weekStats.eligibleDays ? Math.round((weekStats.completeDays / weekStats.eligibleDays) * 100) : 0;
-        bars.push(`<div class="wbc">
-          <div class="wb ${offset === 0 ? 'on' : ''}" role="img" aria-label="Week of ${esc(fmtDate(start, { month: 'short', day: 'numeric' }))}: ${weekStats.completeDays} of ${weekStats.eligibleDays} days complete"><i style="height:${pct}%"></i></div>
-          <span class="wbl" aria-hidden="true">${Number(start.slice(8, 10))}</span>
-        </div>`);
-      }
-      const rows = historyHabitRows(currentWeek);
-      const dayTasks = new Map(currentWeek.keys.map((key) => [key, tasksForDate(key)]));
-      let possible = 0;
-      currentWeek.eligible.forEach((key) => { possible += (dayTasks.get(key) || []).length; });
-      const headerCells = currentWeek.keys
-        .map((key) => `<th scope="col" title="${esc(fmtDate(key, { weekday: 'long', month: 'long', day: 'numeric' }))}">${esc(fmtWeekday(key).slice(0, 1))}</th>`)
-        .join('');
-      const bodyRows = rows.map((row) => {
-        const cells = currentWeek.keys.map((key) => {
-          const label = fmtDate(key, { weekday: 'long', month: 'long', day: 'numeric' });
-          if (key > today) return `<td><span class="d fut" aria-hidden="true"></span><span class="sr-only">${esc(label)}: upcoming</span></td>`;
-          const record = dayRecord(key);
-          if (record.done[row.id]) return `<td><span class="d on" aria-hidden="true"></span><span class="sr-only">${esc(label)}: done</span></td>`;
-          const scheduled = (dayTasks.get(key) || []).some((task) => task.id === row.id);
-          if (record.restDay || !scheduled) return `<td><span class="d no" aria-hidden="true"></span><span class="sr-only">${esc(label)}: not scheduled</span></td>`;
-          return `<td><span class="d miss" aria-hidden="true"></span><span class="sr-only">${esc(label)}: missed</span></td>`;
-        }).join('');
-        return `<tr><td class="hname"><span class="dot ${row.tone}" aria-hidden="true"></span>${esc(row.title)}</td>${cells}</tr>`;
-      }).join('');
       const profile = myProfile();
       const badgeItems = PROFILE_BADGES.map((badge) => {
         const on = !!badge.unlocked(profile);
         return `<div class="bd ${on ? '' : 'off'}" role="listitem" aria-label="${esc(badge.name)}: ${on ? 'unlocked' : 'locked'}"><span class="bi" aria-hidden="true">${badge.icon}</span><span>${esc(badge.name)}</span></div>`;
       }).join('');
-      const range = `${fmtDate(currentWeek.start, { month: 'short', day: 'numeric' })} – ${fmtDate(currentWeek.end, { month: 'short', day: 'numeric' })}`;
       return `
-        <section class="card" aria-labelledby="you-weeks-title">
-          <div class="sec-h" style="margin:0">
-            <h2 id="you-weeks-title">Last eight weeks</h2>
-            <span style="color:var(--text2);font-size:.72rem">Completion</span>
+        <div class="sec-h" style="margin:2px 0 0">
+          <h2 id="you-weekly-title">Weekly history</h2>
+          <button class="a" type="button" id="week-review-btn" data-action="open-week-review"><span id="week-review-label">Week review</span></button>
+        </div>
+        <section class="card card-tight week-pager" aria-label="Choose week">
+          <button class="xb" type="button" data-action="history-prev" aria-label="Previous week">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="pager-label">
+            <b id="history-week-label">Week 1</b>
+            <span id="history-range">Nov 30 – Dec 6</span>
           </div>
-          <div class="wbars" role="group" aria-label="Daily completion over the last eight weeks">${bars.join('')}</div>
-          <div class="wbars-cap"><span>8 weeks ago</span><span>This week</span></div>
+          <button class="xb" type="button" data-action="history-next" aria-label="Next week">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
         </section>
-        <section class="card" aria-labelledby="you-thisweek-title">
-          <div class="sec-h" style="margin:0">
-            <h2 id="you-thisweek-title">This week</h2>
-            <span style="color:var(--accent);font-size:.85rem;font-weight:600;font-variant-numeric:tabular-nums">${stats.xp} XP</span>
-          </div>
-          <p class="tiny muted" style="margin:2px 0 0">${stats.checkins} of ${possible} check-ins · ${range}</p>
-          <table class="htab">
-            <caption class="sr-only">Habit completion for this week</caption>
-            <thead><tr><th scope="col">Habit</th>${headerCells}</tr></thead>
-            <tbody>${bodyRows}</tbody>
-          </table>
-        </section>
+        <div id="history-body" class="stack"></div>
         <section class="card" aria-labelledby="you-badges-title">
           <h2 id="you-badges-title" style="font-family:var(--font-d);font-size:1.3rem;font-weight:400;letter-spacing:-.015em">Badges</h2>
           <div class="badges" role="list">${badgeItems}</div>
@@ -4927,7 +4866,7 @@
             <button class="btn btn-primary btn-sm" type="button" data-action="open-post">${svg('plus', 14)} New post</button>
           </div>
           ${entries.length
-            ? `<div class="card"><ul class="feed-list post-card">${entries.map((entry) => feedItemMarkup(entry, social, myLikes)).join('')}</ul></div>`
+            ? `<ul class="feed-list feed-list-cards">${entries.map((entry) => feedItemMarkup(entry, social, myLikes)).join('')}</ul>`
             : `<div class="card"><div class="feed-empty"><h3>No posts yet</h3><p class="tiny muted">Check in on a habit and tap Share to post your first win.</p><button class="btn btn-primary btn-sm" type="button" data-action="open-post">New post</button></div></div>`}`;
       }
       slot.innerHTML = `
@@ -4959,6 +4898,7 @@
           <button type="button" role="tab" data-action="you-tab" data-utab="history" aria-selected="${youTab === 'history'}" aria-controls="you-panel">History</button>
         </div>
         <div id="you-panel" role="tabpanel" class="stack">${panel}</div>`;
+      if (youTab === 'history') renderHistory();
     }
 
     function profileCacheFromFriend(profileId) {
@@ -5079,42 +5019,23 @@
       return Array.from(rows.values());
     }
     function renderHistory() {
+      const body = document.getElementById('history-body');
+      if (!body) return;
       const week = historyWeek();
-      const stats = historyStats(week);
-      document.getElementById('history-week-label').textContent = `Week ${week.number}`;
-      document.getElementById('history-range').textContent = `${fmtDate(week.start, { month: 'short', day: 'numeric' })} – ${fmtDate(week.end, { month: 'short', day: 'numeric' })}`;
+      const weekLabel = document.getElementById('history-week-label');
+      if (weekLabel) weekLabel.textContent = `Week ${week.number}`;
+      const rangeLabel = document.getElementById('history-range');
+      if (rangeLabel) rangeLabel.textContent = `${fmtDate(week.start, { month: 'short', day: 'numeric' })} – ${fmtDate(week.end, { month: 'short', day: 'numeric' })}`;
       const reviewLabel = document.getElementById('week-review-label');
       if (reviewLabel) reviewLabel.textContent = `Week ${week.number} review`;
       const nextButton = document.querySelector('[data-action="history-next"]');
       if (nextButton) nextButton.disabled = historyOffset >= 0;
       const prevButton = document.querySelector('[data-action="history-prev"]');
       if (prevButton) prevButton.disabled = addDays(currentWeekStart(), historyOffset * 7) <= historyOrigin();
-      const tabs = document.getElementById('history-tabs');
-      const views = ['quests', 'totals', 'squad'];
-      if (tabs) tabs.style.setProperty('--i', String(Math.max(0, views.indexOf(historyView))));
-      const sub = document.getElementById('history-sub');
-      if (sub) sub.textContent = historyView === 'totals' ? 'Where your XP came from this week.' : historyView === 'squad' ? 'How you compare with your squad.' : 'Every check-in, kept.';
-      document.querySelectorAll('[data-action="history-view"]').forEach((button) => {
-        button.setAttribute('aria-selected', String(button.dataset.view === historyView));
-      });
-      const body = document.getElementById('history-body');
-      if (historyView === 'quests') {
-        body.innerHTML = `
-          <div class="stat-tiles">
-            <div class="tile"><div class="tile-value num">${stats.xp}</div><div class="tile-label">Total XP</div></div>
-            <div class="tile"><div class="tile-value num">${stats.checkins}</div><div class="tile-label">Check-ins</div></div>
-            <div class="tile"><div class="tile-value num">${stats.activeDays}/${stats.eligibleDays}</div><div class="tile-label">Active days</div></div>
-            <div class="tile"><div class="tile-value num">${stats.completeDays}</div><div class="tile-label">Complete days</div></div>
-          </div>
-          ${renderHabitTracker(week)}
-          ${renderConsistency(week)}
-        `;
-      } else if (historyView === 'totals') {
-        body.innerHTML = renderHistoryTotals(week, stats);
-      } else {
-        body.innerHTML = renderHistorySquad(week);
-        ensureSquadData(false);
-      }
+      body.innerHTML = `
+        ${renderHabitTracker(week)}
+        ${renderConsistency(week)}
+      `;
     }
     function renderHabitTracker(week) {
       const today = todayKey();
@@ -5716,9 +5637,7 @@
         eyebrow: "What's new",
         title: list.length === 1 ? list[0].title : "What's new in RiVL",
         body,
-        footer: `
-          <button class="btn btn-primary btn-block" type="button" data-action="whats-new-settings" data-autofocus>Open Settings</button>
-          <button class="btn btn-ghost btn-block" type="button" data-action="close-sheet">Got it</button>`
+        footer: `<button class="btn btn-primary btn-block" type="button" data-action="whats-new-settings" data-autofocus>Open Settings</button>`
       });
     }
     function maybeShowWhatsNew() {
@@ -5817,9 +5736,7 @@
             <li class="summary-row"><span>Most consistent</span><b>${topTitle}</b></li>
             <li class="summary-row"><span>Best day</span><b>${esc(bestDayText)}</b></li>
           </ul>`,
-        footer: `
-          <button class="btn btn-primary btn-block" type="button" data-action="recap-open-review" data-week="${week.start}" data-autofocus>See full week review</button>
-          <button class="btn btn-ghost btn-block" type="button" data-action="close-sheet">Done</button>`
+        footer: `<button class="btn btn-primary btn-block" type="button" data-action="recap-open-review" data-week="${week.start}" data-autofocus>See full week review</button>`
       });
     }
     function maybeShowWeekRecap() {
@@ -5842,32 +5759,41 @@
 
     function settingsBodyHtml() {
       const light = document.documentElement.dataset.theme === 'light';
-      const restDay = state.restWeekday === '' || state.restWeekday == null ? null : Number(state.restWeekday);
-      const restName = restDay != null && restDay >= 0 && restDay <= 6 ? DAY_NAMES[restDay] : '';
-      const shareOn = state.sharePosts !== false;
       const syncStateName = syncState.status === 'offline' ? 'Offline' : syncState.status === 'connecting' ? 'Syncing…' : 'Synced';
       const syncSub = syncState.status === 'offline' ? 'Changes are saved on this device' : syncState.status === 'connecting' ? 'Saving your changes…' : 'Your changes are up to date';
       return `
-        <span class="field-label" style="margin-top:0">Appearance</span>
-        <div class="chips eq" role="group" aria-label="Appearance">
-          <button class="chip" type="button" data-action="set-theme" data-theme="dark" aria-pressed="${!light}">Night</button>
-          <button class="chip" type="button" data-action="set-theme" data-theme="light" aria-pressed="${light}">Dawn</button>
-        </div>
-        <hr class="dvd">
-        <div class="set-group">
-          <div id="reminder-section">${reminderSectionHtml()}</div>
-          <button class="set" type="button" data-action="open-rest-day">
-            <span class="w"><b>Rest day</b><small>${restName ? `${esc(restName)} · keeps your streak` : 'Not set · pick a weekly rest day'}</small></span>
-            <span class="chev">${svg('chevronRight', 18)}</span>
-          </button>
-          <div class="set" style="cursor:default">
-            <span class="w"><b>Share posts with friends</b><small>New posts can appear in their feed</small></span>
-            <button class="sw" type="button" role="switch" aria-checked="${shareOn}" aria-label="Share posts with friends" data-action="toggle-share-posts"></button>
+        <span class="field-label" style="margin-top:0">Profile</span>
+        <form data-form="save-profile" novalidate class="stack" style="gap:14px">
+          <div>
+            <label class="field-label" for="settings-display-name">Display name</label>
+            <input class="input" id="settings-display-name" name="displayName" value="${esc(state.displayName === 'You' ? '' : state.displayName)}" placeholder="Your name" maxlength="30" autocomplete="nickname">
+            <p class="field-hint">Shown to friends, squads, and duel opponents.</p>
           </div>
+          <div>
+            <span class="field-label" id="settings-emblem-label">Emblem</span>
+            <div class="avatar-grid" role="group" aria-labelledby="settings-emblem-label" style="margin-top:8px">
+              ${AVATARS.map((emblemValue) => `<button class="emblem" type="button" data-action="pick-emblem" data-avatar="${emblemValue}" aria-pressed="${draftAvatar === emblemValue}" aria-label="Emblem ${emblemValue}">${emblemValue}</button>`).join('')}
+            </div>
+          </div>
+          <p class="form-error" role="alert" hidden></p>
+          <button class="btn btn-primary btn-block" type="submit">Save changes</button>
+        </form>
+        <hr class="dvd">
+        <span class="field-label">Preferences</span>
+        <div class="set-group">
+          <div class="set" style="cursor:default;border-top:0">
+            <span class="w"><b>Appearance</b><small>Night or Dawn</small></span>
+            <div class="chips" role="group" aria-label="Appearance" style="flex:none">
+              <button class="chip pill" type="button" data-action="set-theme" data-theme="dark" aria-pressed="${!light}">Night</button>
+              <button class="chip pill" type="button" data-action="set-theme" data-theme="light" aria-pressed="${light}">Dawn</button>
+            </div>
+          </div>
+          <div id="reminder-section">${reminderSectionHtml()}</div>
         </div>
         <hr class="dvd">
+        <span class="field-label">System</span>
         <div class="set-group">
-          <button class="set" type="button" id="settings-sync" data-action="sync-now">
+          <button class="set" type="button" id="settings-sync" data-action="sync-now" style="border-top:0">
             <span class="w"><b>Sync</b><small>${esc(syncSub)}</small></span>
             <span class="synced" data-state="${esc(syncState.status)}">${syncStateName}</span>
           </button>
@@ -5875,8 +5801,8 @@
             <span class="w"><b>Home screen widget</b><small>Setup and widget link</small></span>
             <span class="chev">${svg('chevronRight', 18)}</span>
           </button>
-          <button class="set" type="button" data-action="open-account-sheet">
-            <span class="w"><b>Account</b><small>Profile and sign-in options</small></span>
+          <button class="set" type="button" data-action="open-whats-new">
+            <span class="w"><b>What's new in RiVL</b><small>Recent updates and release notes</small></span>
             <span class="chev">${svg('chevronRight', 18)}</span>
           </button>
         </div>`;
@@ -5887,13 +5813,18 @@
       const active = document.activeElement;
       const action = active && root.contains(active) ? active.dataset.action || '' : '';
       const theme = active && root.contains(active) ? active.dataset.theme || '' : '';
+      const currentName = root.querySelector('[name="displayName"]');
+      const displayName = currentName ? currentName.value : null;
       root.innerHTML = settingsBodyHtml();
+      const refreshedName = root.querySelector('[name="displayName"]');
+      if (displayName !== null && refreshedName) refreshedName.value = displayName;
       if (action) {
         const again = root.querySelector(theme ? `[data-action="${action}"][data-theme="${theme}"]` : `[data-action="${action}"]`);
         if (again && !again.disabled) again.focus({ preventScroll: true });
       }
     }
     function openSettingsSheet() {
+      draftAvatar = state.avatarId;
       openSheet({
         id: 'settings',
         eyebrow: 'Make RiVL yours',
@@ -5915,48 +5846,9 @@
         id: 'rest-day',
         eyebrow: 'Settings',
         title: 'Rest day',
-        body: restDayBodyHtml(),
-        footer: `<button class="btn btn-secondary btn-block" type="button" data-action="open-settings">Done</button>`
+        body: restDayBodyHtml()
       });
     }
-    function openAccountSheet() {
-      draftAvatar = state.avatarId;
-      openSheet({
-        id: 'account',
-        eyebrow: 'Settings',
-        title: 'Account',
-        body: `
-          <form data-form="save-profile" novalidate class="stack" style="gap:14px">
-            <div>
-              <label class="field-label" for="display-name">Display name</label>
-              <input class="input" id="display-name" name="displayName" value="${esc(state.displayName === 'You' ? '' : state.displayName)}" placeholder="Your name" maxlength="30" autocomplete="nickname">
-              <p class="field-hint">Shown to friends, squads, and duel opponents.</p>
-            </div>
-            <div>
-              <span class="field-label" id="emblem-label">Emblem</span>
-              <div class="avatar-grid" role="group" aria-labelledby="emblem-label" style="margin-top:8px">
-                ${AVATARS.map((emblemValue) => `<button class="emblem" type="button" data-action="pick-emblem" data-avatar="${emblemValue}" aria-pressed="${draftAvatar === emblemValue}" aria-label="Emblem ${emblemValue}">${emblemValue}</button>`).join('')}
-              </div>
-            </div>
-            <div class="copy-card">
-              <div class="copy-main">
-                <small>Player ID for friends</small>
-                <span class="copy-id">${esc(state.playerId || 'Preparing…')}</span>
-              </div>
-              <button class="icon-btn" type="button" data-action="copy-player-id" ${state.playerId ? '' : 'disabled'} aria-label="Copy player ID">${svg('copy', 16)}</button>
-            </div>
-            <p class="form-error" role="alert" hidden></p>
-            <button class="btn btn-primary btn-block" type="submit">Save changes</button>
-          </form>
-          <div class="set-group" style="margin-top:6px">
-            <button class="set" type="button" data-action="open-whats-new">
-              <span class="w"><b>What's new in RiVL</b><small>Recent updates and release notes</small></span>
-              <span class="chev">${svg('chevronRight', 18)}</span>
-            </button>
-          </div>`
-      });
-    }
-
     let widgetScriptSource = '';
     let widgetScriptRequest = null;
     function preloadWidgetScript() {
@@ -6009,7 +5901,8 @@
       const restToday = streak.restToday;
       const action = restToday
         ? isWeeklyRestDay(todayKey())
-          ? `<p class="tiny muted" style="text-align:center">Today is your weekly rest day. Change it in Settings → Rest day.</p>`
+          ? `<p class="tiny muted" style="text-align:center;margin-bottom:10px">Today is your weekly rest day.</p>
+             <button class="btn btn-secondary btn-block" type="button" data-action="open-rest-day">${svg('moon', 16)} Change rest day</button>`
           : `<button class="btn btn-secondary btn-block" type="button" data-action="toggle-rest">${svg('moon', 16)} Undo rest day</button>`
         : todayDone
           ? `<p class="tiny muted" style="text-align:center">You already checked in today. Rest days are for quiet days with no XP.</p>`
@@ -6034,8 +5927,7 @@
             <li class="summary-row"><span>Today</span><b>${restToday ? 'Resting' : streak.todayActive ? 'Checked in' : 'Open'}</b></li>
           </ul>
           ${action}
-          <p class="tiny muted" style="margin-top:14px;text-align:center">Missing a day without a rest day starts a new streak.</p>`,
-        footer: `<button class="btn btn-ghost btn-block" type="button" data-action="close-sheet">Close</button>`
+          <p class="tiny muted" style="margin-top:14px;text-align:center">Missing a day without a rest day starts a new streak.</p>`
       });
     }
 
@@ -6145,8 +6037,7 @@
         id: 'inbox',
         eyebrow: 'Updates',
         title: 'Inbox',
-        body: `<div id="inbox-body" class="stack" style="gap:6px">${inboxBody()}</div>`,
-        footer: `<button class="btn btn-secondary btn-block" type="button" data-action="close-sheet">Close</button>`
+        body: `<div id="inbox-body" class="stack" style="gap:6px">${inboxBody()}</div>`
       });
     }
     function renderInboxSheetIfOpen() {
@@ -6548,9 +6439,8 @@
             </div>
             <div id="squad-form-body">${squadFormBody()}</div>`,
         footer: created
-          ? `<button class="btn btn-primary btn-block" type="button" data-action="copy-squad-code" data-code="${esc(squadCreatedCode)}" data-autofocus>${svg('copy', 15)} Copy invite code</button>
-             <button class="btn btn-secondary btn-block" type="button" data-action="close-sheet">Done</button>`
-          : `<button class="btn btn-secondary btn-block" type="button" data-action="close-sheet">Cancel</button>`
+          ? `<button class="btn btn-primary btn-block" type="button" data-action="copy-squad-code" data-code="${esc(squadCreatedCode)}" data-autofocus>${svg('copy', 15)} Copy invite code</button>`
+          : ''
       });
     }
 
@@ -6592,8 +6482,7 @@
         id: 'duel',
         eyebrow: 'Man to man',
         title: 'Challenge a friend',
-        body: duelFormBody(),
-        footer: `<button class="btn btn-ghost btn-block" type="button" data-action="close-sheet">Cancel</button>`
+        body: duelFormBody()
       });
     }
 
@@ -6634,9 +6523,7 @@
             <li class="summary-row"><span>Daily completion</span><b>${stats.eligibleDays ? Math.round((stats.checkins / Math.max(1, stats.eligibleDays * activeBlueprint)) * 100) : 0}%</b></li>
           </ul>
           <p class="tiny muted" style="margin-top:14px">A complete day checks off every active quest. Rest days protect the streak without XP.</p>`,
-        footer: `
-          <button class="btn btn-secondary btn-block" type="button" data-action="copy-review">${svg('copy', 16)} Copy summary</button>
-          <button class="btn btn-ghost btn-block" type="button" data-action="close-sheet">Close</button>`
+        footer: `<button class="btn btn-secondary btn-block" type="button" data-action="copy-review">${svg('copy', 16)} Copy summary</button>`
       });
     }
     function copyWeekReview() {
@@ -6782,9 +6669,6 @@
         case 'open-settings':
           openSettingsSheet();
           break;
-        case 'open-account-sheet':
-          openAccountSheet();
-          break;
         case 'open-rest-day':
           openRestDaySheet();
           break;
@@ -6923,11 +6807,14 @@
         case 'recap-open-review': {
           const weekStart = dataset.week || '';
           closeSheet(false);
-          historyView = 'quests';
+          youTab = 'history';
           historyOffset = weekStart ? Math.round((parseKey(weekStart) - parseKey(currentWeekStart())) / 86400000 / 7) : -1;
-          renderHistory();
-          if (activeTab === 'history') window.scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' });
-          else switchTab('history');
+          if (activeTab === 'you') {
+            renderYou();
+            window.scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' });
+          } else {
+            switchTab('you');
+          }
           break;
         }
         case 'toggle-rest':
@@ -7115,9 +7002,6 @@
             button.setAttribute('aria-pressed', String(button.dataset.avatar === draftAvatar));
           });
           break;
-        case 'toggle-theme':
-          applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
-          break;
         case 'copy-player-id':
           if (state.playerId) copyText(state.playerId, 'Player ID copied');
           break;
@@ -7292,13 +7176,6 @@
           if (historyOffset < 0) {
             historyOffset += 1;
             renderHistory();
-          }
-          break;
-        case 'history-view':
-          if (['quests', 'totals', 'squad'].includes(dataset.view)) {
-            historyView = dataset.view;
-            renderHistory();
-            if (historyView === 'squad') ensureSquadData(false);
           }
           break;
         case 'open-week-review':

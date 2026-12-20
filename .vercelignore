@@ -1,5 +1,7 @@
 .git
 .agents
+.firebase
+.firebaserc
 .vscode
 .vercel
 firestore.rules

@@ -1,5 +1,14 @@
-const CACHE_NAME = 'rivl-v35';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE_NAME = 'rivl-v36';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './assets/rivl-app-icon.png',
+  './assets/rivl-icon-180.png',
+  './assets/rivl-icon-192.png',
+  './assets/rivl-icon-512.png',
+  './assets/rivl-mark.png'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -46,8 +55,8 @@ self.addEventListener('push', (event) => {
   const title = typeof payload.title === 'string' && payload.title ? payload.title.slice(0, 80) : 'RiVL';
   const options = {
     body: typeof payload.body === 'string' ? payload.body.slice(0, 180) : '',
-    icon: './icon.svg',
-    badge: './icon.svg',
+    icon: './assets/rivl-icon-192.png',
+    badge: './assets/rivl-mark.png',
     tag: typeof payload.tag === 'string' && payload.tag ? payload.tag.slice(0, 60) : 'rivl-reminder',
     data: { url: typeof payload.url === 'string' && payload.url ? payload.url : './' }
   };

@@ -11,7 +11,7 @@
 
 const FIREBASE_API_KEY = 'AIzaSyAReEZSvRoYPy9MIhkDPvFke0NRwSbZ0eE';
 const PROJECT_ID = 'rivl-75108';
-const APP_URL = 'https://rivl-75108.web.app/';
+const APP_URL = 'https://rivl-navy.vercel.app/';
 const TASKS_URL = APP_URL + '#tasks';
 const HISTORY_URL = APP_URL + '#you';
 

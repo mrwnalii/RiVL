@@ -1,0 +1,276 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function linkedFriend(uid, appId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/artifacts/$(appId)/public/data/players/$(request.auth.uid)).data.friendUid == uid;
+    }
+
+    function mutualFriend(uid, appId) {
+      let sender = get(/databases/$(database)/documents/artifacts/$(appId)/public/data/players/$(request.auth.uid)).data;
+      return signedIn()
+        && request.auth.uid != uid
+        && uid in sender.get('friendUids', [])
+        && request.auth.uid in resource.data.get('friendUids', []);
+    }
+
+    function groupMemberReaction(uid, appId) {
+      let groupId = request.resource.data.lastReaction.get('groupId', '');
+      let group = get(/databases/$(database)/documents/artifacts/$(appId)/public/data/groups/$(groupId)).data;
+      return signedIn()
+        && request.auth.uid != uid
+        && groupId is string
+        && group.memberUids is list
+        && request.auth.uid in group.memberUids
+        && uid in group.memberUids;
+    }
+
+    function ownerRemovesGroupMember(uid, appId) {
+      let removal = request.resource.data.get('lastGroupRemoval', {});
+      let groupId = removal.get('groupId', '');
+      let existingGroup = get(/databases/$(database)/documents/artifacts/$(appId)/public/data/groups/$(groupId)).data;
+      let updatedGroup = getAfter(/databases/$(database)/documents/artifacts/$(appId)/public/data/groups/$(groupId)).data;
+      let existingGroupIds = resource.data.get('groupIds', []);
+      let updatedGroupIds = request.resource.data.get('groupIds', []);
+      return signedIn()
+        && request.auth.uid != uid
+        && removal.keys().hasAll(['groupId', 'byUid', 'at'])
+        && removal.keys().hasOnly(['groupId', 'byUid', 'at'])
+        && removal.groupId is string
+        && removal.byUid == request.auth.uid
+        && removal.at is int
+        && existingGroup.ownerUid == request.auth.uid
+        && existingGroup.memberUids is list
+        && uid in existingGroup.memberUids
+        && existingGroup.ownerUid != uid
+        && updatedGroup.ownerUid == existingGroup.ownerUid
+        && updatedGroup.memberUids is list
+        && !(uid in updatedGroup.memberUids)
+        && existingGroup.memberUids.size() == updatedGroup.memberUids.size() + 1
+        && existingGroup.memberUids.hasAll(updatedGroup.memberUids)
+        && existingGroupIds is list
+        && updatedGroupIds is list
+        && groupId in existingGroupIds
+        && !(groupId in updatedGroupIds)
+        && existingGroupIds.size() == updatedGroupIds.size() + 1
+        && existingGroupIds.hasAll(updatedGroupIds)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['groupIds', 'lastGroupRemoval']);
+    }
+
+    function invitedToGroup(uid, appId) {
+      let oldGroupIds = resource.data.get('groupIds', []);
+      let newGroupIds = request.resource.data.get('groupIds', []);
+      return signedIn()
+        && oldGroupIds is list
+        && newGroupIds is list
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['groupIds'])
+        && newGroupIds.size() == oldGroupIds.size() + 1
+        && newGroupIds.hasAll(oldGroupIds)
+        && request.auth.uid in getAfter(/databases/$(database)/documents/artifacts/$(appId)/public/data/groups/$(newGroupIds[newGroupIds.size() - 1])).data.memberUids
+        && uid in getAfter(/databases/$(database)/documents/artifacts/$(appId)/public/data/groups/$(newGroupIds[newGroupIds.size() - 1])).data.memberUids;
+    }
+
+    function acceptsFriendRequest(uid, appId) {
+      let existingFriends = resource.data.get('friendUids', []);
+      let updatedFriends = request.resource.data.get('friendUids', []);
+      let requestData = getAfter(/databases/$(database)/documents/artifacts/$(appId)/public/data/friendRequests/$(request.auth.uid)/incoming/$(uid)).data;
+      return signedIn()
+        && request.auth.uid != uid
+        && existingFriends is list
+        && updatedFriends is list
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['friendUids'])
+        && updatedFriends.size() == existingFriends.size() + 1
+        && updatedFriends.hasAll(existingFriends)
+        && request.auth.uid in updatedFriends
+        && !(request.auth.uid in existingFriends)
+        && requestData.fromUid == uid
+        && requestData.toUid == request.auth.uid
+        && requestData.status == 'accepted';
+    }
+
+    function removesSelfFromFriendList(uid) {
+      let existingFriends = resource.data.get('friendUids', []);
+      let updatedFriends = request.resource.data.get('friendUids', []);
+      return signedIn()
+        && request.auth.uid != uid
+        && existingFriends is list
+        && updatedFriends is list
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['friendUids'])
+        && request.auth.uid in existingFriends
+        && !(request.auth.uid in updatedFriends)
+        && updatedFriends.size() == existingFriends.size() - 1
+        && existingFriends.hasAll(updatedFriends);
+    }
+
+    match /artifacts/{appId}/public/data/players/{uid} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if owns(uid) && request.resource.data.uid == uid;
+      allow update: if owns(uid)
+        || acceptsFriendRequest(uid, appId)
+        || removesSelfFromFriendList(uid)
+        || invitedToGroup(uid, appId)
+        || ownerRemovesGroupMember(uid, appId)
+        || (((linkedFriend(uid, appId) || mutualFriend(uid, appId))
+          && !('groupId' in request.resource.data.lastReaction.keys())
+          || groupMemberReaction(uid, appId))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastReaction'])
+          && request.resource.data.lastReaction.keys().hasOnly(['id', 'fromName', 'icon', 'message', 'timestamp', 'groupId'])
+          && request.resource.data.lastReaction.id is string
+          && request.resource.data.lastReaction.fromName is string
+          && request.resource.data.lastReaction.icon is string
+          && request.resource.data.lastReaction.message is string
+          && request.resource.data.lastReaction.timestamp is int);
+      allow delete: if false;
+    }
+
+    match /artifacts/{appId}/public/data/sharedTasks/{taskId} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['id', 'title', 'xp', 'ownerUid', 'createdByName', 'createdAt', 'joinedUids', 'updatedAt'])
+        && request.resource.data.id == taskId
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 80
+        && request.resource.data.xp is number
+        && request.resource.data.xp >= 0
+        && request.resource.data.xp <= 500
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.createdByName is string
+        && request.resource.data.createdAt is int
+        && request.resource.data.updatedAt is int
+        && request.resource.data.joinedUids == [request.auth.uid];
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['joinedUids', 'updatedAt'])
+        && resource.data.joinedUids is list
+        && request.resource.data.joinedUids is list
+        && request.resource.data.joinedUids.hasAll(resource.data.joinedUids)
+        && request.resource.data.joinedUids.size() == resource.data.joinedUids.size() + 1
+        && request.auth.uid in request.resource.data.joinedUids
+        && !(request.auth.uid in resource.data.joinedUids)
+        && request.resource.data.updatedAt is int;
+      allow delete: if false;
+    }
+
+    match /artifacts/{appId}/public/data/groups/{groupId} {
+      allow get: if signedIn() && request.auth.uid in resource.data.memberUids;
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.memberUids is list
+        && request.resource.data.memberUids.size() == 1
+        && request.resource.data.memberUids.hasOnly([request.auth.uid])
+        && request.resource.data.id == groupId
+        && request.resource.data.name is string
+        && request.resource.data.inviteCode is string;
+      allow update: if signedIn() && (
+        (request.auth.uid in resource.data.memberUids
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'updatedAt'])
+          && request.resource.data.memberUids is list
+          && request.resource.data.memberUids.hasAll(resource.data.memberUids)
+          && request.resource.data.memberUids.size() <= resource.data.memberUids.size() + 1)
+        || (request.auth.uid == resource.data.ownerUid
+          && request.auth.uid in resource.data.memberUids
+          && request.auth.uid in request.resource.data.memberUids
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'updatedAt'])
+          && request.resource.data.memberUids is list
+          && request.resource.data.memberUids.size() == resource.data.memberUids.size() - 1
+          && resource.data.memberUids.hasAll(request.resource.data.memberUids))
+        || (request.auth.uid in resource.data.memberUids
+          && !(request.auth.uid in request.resource.data.memberUids)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'ownerUid', 'updatedAt'])
+          && request.resource.data.memberUids is list
+          && resource.data.memberUids.size() == request.resource.data.memberUids.size() + 1
+          && resource.data.memberUids.hasAll(request.resource.data.memberUids)
+          && (
+            (request.auth.uid != resource.data.ownerUid
+              && request.resource.data.ownerUid == resource.data.ownerUid)
+            || (request.auth.uid == resource.data.ownerUid
+              && (
+                (request.resource.data.memberUids.size() == 0
+                  && request.resource.data.ownerUid == resource.data.ownerUid)
+                || (request.resource.data.ownerUid in request.resource.data.memberUids
+                  && request.resource.data.ownerUid != resource.data.ownerUid)
+              ))
+          ))
+        || (request.auth.uid in request.resource.data.memberUids
+          && !(request.auth.uid in resource.data.memberUids)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'ownerUid', 'updatedAt', 'lastJoin'])
+          && request.resource.data.memberUids is list
+          && request.resource.data.memberUids.hasAll(resource.data.memberUids)
+          && request.resource.data.memberUids.size() == resource.data.memberUids.size() + 1
+          && (
+            (resource.data.memberUids.size() == 0
+              && request.resource.data.ownerUid == request.auth.uid)
+            || (resource.data.memberUids.size() > 0
+              && request.resource.data.ownerUid == resource.data.ownerUid)
+          )
+          && request.resource.data.lastJoin.keys().hasOnly(['uid', 'code'])
+          && request.resource.data.lastJoin.uid == request.auth.uid
+          && request.resource.data.lastJoin.code == resource.data.inviteCode
+          && get(/databases/$(database)/documents/artifacts/$(appId)/public/data/groupCodes/$(resource.data.inviteCode)).data.groupId == groupId)
+      );
+      allow delete: if false;
+    }
+
+    match /artifacts/{appId}/public/data/groupCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.groupId is string
+        && getAfter(/databases/$(database)/documents/artifacts/$(appId)/public/data/groups/$(request.resource.data.groupId)).data.ownerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/artifacts/$(appId)/public/data/groups/$(request.resource.data.groupId)).data.inviteCode == code;
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.groupId == resource.data.groupId;
+      allow delete: if false;
+    }
+
+    match /artifacts/{appId}/public/data/friendRequests/{toUid}/incoming/{fromUid} {
+      allow get, list: if signedIn()
+        && (request.auth.uid == toUid || request.auth.uid == fromUid);
+      allow create: if signedIn()
+        && fromUid == request.auth.uid
+        && toUid != request.auth.uid
+        && request.resource.data.fromUid == fromUid
+        && request.resource.data.toUid == toUid
+        && request.resource.data.status == 'pending'
+        && exists(/databases/$(database)/documents/artifacts/$(appId)/public/data/players/$(toUid));
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'createdAt', 'fromName', 'fromAvatar'])
+        && request.resource.data.fromUid == fromUid
+        && request.resource.data.toUid == toUid
+        && (
+          (request.auth.uid == toUid
+            && resource.data.status == 'pending'
+            && request.resource.data.status in ['accepted', 'declined'])
+          || (request.auth.uid == fromUid
+            && resource.data.status == 'declined'
+            && request.resource.data.status == 'pending')
+        );
+      allow delete: if false;
+    }
+
+    match /artifacts/{appId}/public/data/duelCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if false;
+    }
+  }
+}

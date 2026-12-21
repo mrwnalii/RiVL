@@ -5,7 +5,9 @@
 .vscode
 .vercel
 firestore.rules
+firestore.legacy.rules
 index.legacy.html
 skills-lock.json
 push-reminders
 .github
+tests

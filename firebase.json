@@ -2,6 +2,11 @@
   "firestore": {
     "rules": "firestore.rules"
   },
+  "emulators": {
+    "firestore": {
+      "port": 8080
+    }
+  },
   "hosting": {
     "public": ".",
     "ignore": [
@@ -14,9 +19,11 @@
       ".vercel/**",
       ".git/**",
       "firestore.rules",
+      "firestore.legacy.rules",
       "index.legacy.html",
       "skills-lock.json",
       "push-reminders/**",
+      "tests/**",
       ".github/**"
     ],
     "headers": [

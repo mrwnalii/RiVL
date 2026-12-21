@@ -4,7 +4,7 @@
 //   VAPID_PRIVATE_KEY         - private half of the VAPID key pair (never commit)
 //   VAPID_SUBJECT             - contact for the push service, e.g. mailto:you@example.com
 import { cert, initializeApp } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import webpush from 'web-push';
 
 const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || 'BFRWEGwfeaik3rCySEq8xOdSLcbR2eSTCnjn_vUb3aYJ6Wl8hCB4FPfwGGxu0X7gDtVAf9b9BVurve8Hz6orDlo';
@@ -121,8 +121,16 @@ function alertCopy(items) {
   return { title: 'New activity on RiVL', body: `${parts.join(', ')}.` };
 }
 
-async function clearExpiredSubscription(doc) {
-  await doc.ref.update({ 'reminder.enabled': false, 'reminder.alerts': false, 'reminder.subscription': null });
+async function clearExpiredSubscription(doc, privateReminderRef) {
+  await Promise.all([
+    doc.ref.update({
+      'reminder.enabled': false,
+      'reminder.alerts': false,
+      'reminder.subscription': FieldValue.delete(),
+      'rivlState.reminder.subscription': FieldValue.delete()
+    }),
+    privateReminderRef.set({ subscription: null, updatedAt: new Date() }, { merge: true })
+  ]);
 }
 
 async function sendReminders() {
@@ -135,7 +143,17 @@ async function sendReminders() {
   for (const doc of snapshot.docs) {
     const data = doc.data();
     const reminder = data.reminder;
-    const subscription = validSubscription(reminder);
+    const privateReminderRef = doc.ref.collection('private').doc('reminder');
+    let privateReminder;
+    try {
+      const privateSnapshot = await privateReminderRef.get();
+      privateReminder = privateSnapshot.data();
+    } catch (error) {
+      console.warn('Private reminder read failed for', doc.id, error?.message || error);
+      skipped += 1;
+      continue;
+    }
+    const subscription = validSubscription(privateReminder);
     if (!reminder || !subscription) {
       skipped += 1;
       continue;
@@ -173,7 +191,7 @@ async function sendReminders() {
     } catch (error) {
       const status = error?.statusCode;
       if (status === 404 || status === 410) {
-        await clearExpiredSubscription(doc);
+        await clearExpiredSubscription(doc, privateReminderRef);
         removed += 1;
       } else {
         console.warn('Push failed for', doc.id, status || error?.message || error);
@@ -193,8 +211,17 @@ async function sendAlerts() {
   let pushedItems = 0;
 
   for (const doc of snapshot.docs) {
-    const data = doc.data();
-    const subscription = validSubscription(data.reminder);
+    const privateReminderRef = doc.ref.collection('private').doc('reminder');
+    let privateReminder;
+    try {
+      const privateSnapshot = await privateReminderRef.get();
+      privateReminder = privateSnapshot.data();
+    } catch (error) {
+      console.warn('Private reminder read failed for', doc.id, error?.message || error);
+      skipped += 1;
+      continue;
+    }
+    const subscription = validSubscription(privateReminder);
     if (!subscription) {
       skipped += 1;
       continue;
@@ -233,7 +260,7 @@ async function sendAlerts() {
     } catch (error) {
       const status = error?.statusCode;
       if (status === 404 || status === 410) {
-        await clearExpiredSubscription(doc);
+        await clearExpiredSubscription(doc, privateReminderRef);
         removed += 1;
       } else {
         console.warn('Alert push failed for', doc.id, status || error?.message || error);

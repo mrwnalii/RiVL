@@ -157,7 +157,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'players', 'challengerId', 'inviteeId', 'challengerName',
           'inviteeName', 'status', 'scope', 'duration', 'stake',
-          'scores', 'createdAt'
+          'metric', 'scores', 'createdAt'
         ])
         && data.players is list
         && data.players.size() == 2
@@ -173,6 +173,8 @@ service cloud.firestore {
         && data.status == 'pending'
         && data.scope == 'duel'
         && data.duration in [3, 7, 14]
+        && (!('metric' in data)
+          || data.metric in ['habit_xp', 'total_workouts', 'total_volume', 'workout_streak'])
         && data.stake is string
         && data.stake.size() <= 80
         && data.scores is map
@@ -180,6 +182,38 @@ service cloud.firestore {
         && data.scores.keys().hasAll(data.players)
         && data.scores[data.challengerId] == 0
         && data.scores[data.inviteeId] == 0
+        && data.createdAt == request.time;
+    }
+
+    function validWorkoutCreate(uid, workoutId) {
+      let data = request.resource.data;
+      return data.keys().hasOnly([
+          'ownerUid', 'id', 'name', 'routineId', 'startedAt', 'endedAt',
+          'durationSeconds', 'totalVolumeKg', 'xp', 'prNames', 'sets', 'createdAt'
+        ])
+        && data.ownerUid == uid
+        && data.id == workoutId
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 60
+        && data.routineId is string
+        && data.routineId.size() <= 80
+        && data.startedAt is int
+        && data.endedAt is int
+        && data.endedAt >= data.startedAt
+        && data.durationSeconds is int
+        && data.durationSeconds >= 0
+        && data.durationSeconds <= 86400
+        && data.totalVolumeKg is number
+        && data.totalVolumeKg >= 0
+        && data.xp is int
+        && data.xp >= 0
+        && data.xp <= 100
+        && data.prNames is list
+        && data.prNames.size() <= 30
+        && data.sets is list
+        && data.sets.size() > 0
+        && data.sets.size() <= 300
         && data.createdAt == request.time;
     }
 
@@ -232,6 +266,12 @@ service cloud.firestore {
 
       match /days/{dayKey} {
         allow read, write: if owns(uid);
+      }
+
+      match /workouts/{workoutId} {
+        allow read: if owns(uid) || (signedIn() && isFriend(uid));
+        allow create: if owns(uid) && validWorkoutCreate(uid, workoutId);
+        allow update, delete: if false;
       }
 
       match /public/profile {

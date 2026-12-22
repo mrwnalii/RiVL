@@ -1,8 +1,9 @@
-const CACHE_NAME = 'rivl-v38';
+const CACHE_NAME = 'rivl-v39';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './public/exercises.json',
   './assets/rivl-app-icon.png',
   './assets/rivl-icon-180.png',
   './assets/rivl-icon-192.png',

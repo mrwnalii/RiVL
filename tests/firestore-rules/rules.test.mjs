@@ -182,6 +182,7 @@ test('duel invitation, response, nudge, completion, likes and comments use valid
     status: 'pending',
     scope: 'duel',
     duration: 3,
+    metric: 'total_workouts',
     stake: 'XP duel',
     scores: { challenger: 0, invitee: 0 },
     createdAt: serverTimestamp()
@@ -193,6 +194,20 @@ test('duel invitation, response, nudge, completion, likes and comments use valid
   ));
   challenge.update(doc(challengerDb, 'users', 'challenger'), { pendingDuelId: duelId });
   await assertSucceeds(challenge.commit());
+  await assertFails(setDoc(doc(challengerDb, 'duels', 'bad-metric'), {
+    players: ['challenger', 'invitee'],
+    challengerId: 'challenger',
+    inviteeId: 'invitee',
+    challengerName: 'Challenger',
+    inviteeName: 'Invitee',
+    status: 'pending',
+    scope: 'duel',
+    duration: 3,
+    metric: 'unsupported',
+    stake: 'XP duel',
+    scores: { challenger: 0, invitee: 0 },
+    createdAt: serverTimestamp()
+  }));
 
   const response = writeBatch(inviteeDb);
   response.update(doc(inviteeDb, 'duels', duelId), {
@@ -246,4 +261,54 @@ test('duel invitation, response, nudge, completion, likes and comments use valid
     { duelId, resolved: true }
   )));
   await assertFails(updateDoc(duelRef, { status: 'pending' }));
+});
+
+test('workouts are writable by their owner and readable by friends only', async () => {
+  const ownerDb = dbFor('owner');
+  const friendDb = dbFor('friend');
+  const strangerDb = dbFor('stranger');
+  await seed('friendships/friend_owner', { memberIds: ['owner', 'friend'] });
+
+  const workout = {
+    ownerUid: 'owner',
+    id: 'workout-1',
+    name: 'Push',
+    routineId: 'gym-push',
+    startedAt: 1000,
+    endedAt: 61000,
+    durationSeconds: 60,
+    totalVolumeKg: 1000,
+    xp: 27,
+    prNames: ['Bench press'],
+    sets: [{
+      id: 'set-1',
+      exerciseId: 'bench-press',
+      exerciseName: 'Bench press',
+      primaryMuscle: 'Chest',
+      setNumber: 1,
+      weightKg: 50,
+      reps: 10,
+      rpe: 8,
+      completed: true,
+      isPR: true
+    }],
+    createdAt: serverTimestamp()
+  };
+  const ownerWorkout = doc(ownerDb, 'users', 'owner', 'workouts', 'workout-1');
+  await assertSucceeds(setDoc(ownerWorkout, workout));
+  await assertSucceeds(getDoc(ownerWorkout));
+  await assertSucceeds(getDocs(collection(ownerDb, 'users', 'owner', 'workouts')));
+  await assertSucceeds(getDoc(doc(friendDb, 'users', 'owner', 'workouts', 'workout-1')));
+  await assertFails(getDoc(doc(strangerDb, 'users', 'owner', 'workouts', 'workout-1')));
+  await assertFails(setDoc(doc(friendDb, 'users', 'owner', 'workouts', 'spoofed'), {
+    ...workout,
+    id: 'spoofed',
+    createdAt: serverTimestamp()
+  }));
+  await assertFails(setDoc(doc(ownerDb, 'users', 'friend', 'workouts', 'spoofed'), {
+    ...workout,
+    ownerUid: 'friend',
+    id: 'spoofed',
+    createdAt: serverTimestamp()
+  }));
 });

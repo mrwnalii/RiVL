@@ -4256,6 +4256,24 @@
       box-shadow: none;
     }
 
+    #today-summary-card {
+      position: relative;
+      overflow: visible;
+      margin-top: 0;
+    }
+
+    #rivl-mascot {
+      display: none;
+      position: absolute;
+      top: -68px;
+      right: 16px;
+      width: 104px;
+      height: 104px;
+      z-index: 10;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
     .card-tight {
       padding: 14px;
       border-radius: 18px;
@@ -8101,7 +8119,8 @@
       </div>
 
       <div id="task-checkin" class="stack">
-        <div class="card hsum">
+        <div class="card hsum" id="today-summary-card">
+          <canvas id="rivl-mascot" width="220" height="220" aria-label="RiVL Mascot"></canvas>
           <div class="hbig">
             <div>
               <div class="n num" id="selected-done">0 of 0 done</div>
@@ -17730,6 +17749,68 @@
         navigator.serviceWorker.register('./sw.js').catch((error) => console.warn('Service worker registration failed', error));
       });
     }
+  </script>
+  <script src="https://unpkg.com"></script>
+  <script src="https://unpkg.com/@rive-app/canvas"></script>
+  <script>
+    (() => {
+      const canvas = document.getElementById('rivl-mascot');
+      if (!canvas || !window.rive) return;
+
+      let riveInstance;
+
+      const playIdle = () => {
+        const animationNames = riveInstance.animationNames || [];
+        const stateMachineNames = riveInstance.stateMachineNames || [];
+        const idleAnimation = animationNames.find((name) => /idle/i.test(name));
+
+        if (idleAnimation) {
+          riveInstance.play(idleAnimation);
+        } else if (animationNames.length) {
+          riveInstance.play(animationNames[0]);
+        } else if (stateMachineNames.length) {
+          riveInstance.play(stateMachineNames[0], true);
+        }
+      };
+
+      try {
+        riveInstance = new rive.Rive({
+          src: './sobo.riv',
+          canvas,
+          autoplay: true,
+          onLoad: () => {
+            riveInstance.resizeDrawingSurfaceToCanvas();
+            const animationNames = riveInstance.animationNames || [];
+            const stateMachineNames = riveInstance.stateMachineNames || [];
+            console.log('RiVL mascot animationNames:', animationNames);
+            console.log('RiVL mascot stateMachineNames:', stateMachineNames);
+            playIdle();
+          }
+        });
+      } catch (error) {
+        console.error('RiVL mascot could not be loaded.', error);
+        return;
+      }
+
+      canvas.addEventListener('click', () => {
+        const animationNames = riveInstance.animationNames || [];
+        const stateMachineNames = riveInstance.stateMachineNames || [];
+        const reaction = animationNames.find((name) => /wave|celebrate|celebration|happy|win/i.test(name));
+
+        if (reaction) {
+          riveInstance.play(reaction);
+        } else if (stateMachineNames.length) {
+          const inputs = riveInstance.stateMachineInputs(stateMachineNames[0]) || [];
+          const input = inputs[0];
+          if (input) {
+            if (typeof input.fire === 'function') input.fire();
+            else input.value = true;
+          }
+        }
+
+        window.setTimeout(playIdle, 1800);
+      });
+    })();
   </script>
 </body>
 

@@ -1,0 +1,51 @@
+{
+  "id": "vik94ej64y",
+  "title": "RiVL Today - current and two directions",
+  "label": "Fixed clipped focus card",
+  "folder": "E:/CS/Route/Viusal Studio Code/RiVL",
+  "files": {
+    "assets/rivl-mark.png": "E:/CS/Route/Viusal Studio Code/RiVL/assets/rivl-mark.png"
+  },
+  "boards": [
+    {
+      "name": "Today - Current",
+      "title": "Today - Current",
+      "file_path": ".21st/canvas/home-current.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "widths": false
+    },
+    {
+      "name": "Direction A - Habit-first",
+      "title": "Direction A - Habit-first",
+      "file_path": ".21st/canvas/home-direction-a.html",
+      "x": 0,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "widths": false,
+      "variantGroup": "today",
+      "variant": "A",
+      "idea": "One clear progress loop, with today’s next actions close to it."
+    },
+    {
+      "name": "Direction B - Social-first",
+      "title": "Direction B - Social-first",
+      "file_path": ".21st/canvas/home-direction-b.html",
+      "x": 470,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "widths": false,
+      "variantGroup": "today",
+      "variant": "B",
+      "idea": "Weekly squad momentum leads, with habits kept as the next action."
+    }
+  ],
+  "remove": [
+    "today-direction-a-2",
+    "today-direction-b-2"
+  ]
+}

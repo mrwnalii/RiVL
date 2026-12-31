@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0A1230;--surface:rgba(27,40,104,.62);--line:rgba(160,185,255,.17);--text:#EAF0FF;--text2:#A9B6DC;--accent:#FFB36B;--accent2:#FFD7A3;--lav:#B7A7FF;--font-d:'Fraunces',Georgia,serif;--font-u:'Instrument Sans',sans-serif}
+    *{box-sizing:border-box}html,body{margin:0;width:390px;height:844px;overflow:hidden}body{background:linear-gradient(180deg,#15215A 0%,var(--bg) 62%);color:var(--text);font-family:var(--font-u)}
+    .screen{width:390px;height:844px;display:grid;grid-template-rows:56px 1fr 70px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(160,185,255,.08)}
+    .brand{display:flex;align-items:center;gap:7px;font-size:19px;font-weight:700}.brand img{width:26px;height:26px}.brand b{color:var(--accent)}
+    .icon{width:36px;height:36px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center}.icon svg{width:18px;height:18}
+    .sync{font-size:11px;color:var(--text2);border:1px solid var(--line);border-radius:999px;padding:5px 9px}
+    .content{padding:14px 16px 10px;display:grid;gap:12px;overflow:hidden}
+    .head{display:flex;align-items:flex-end;justify-content:space-between}.date{font-size:11px;color:var(--text2);margin:0 0 3px}h1{font-family:var(--font-d);font-size:29px;line-height:1;margin:0}.streak{font-size:12px;color:var(--accent);font-weight:700}.streak svg{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
+    .card{border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:15px}.card h2{font-size:15px;margin:0}.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.link{font-size:12px;color:var(--accent);font-weight:700}
+    .focus{height:270px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,rgba(255,179,107,.16),transparent 42%),var(--surface)}
+    .focus-grid{display:grid;grid-template-columns:145px 1fr;align-items:center;gap:12px;margin-top:4px}
+    .ring{width:138px;height:138px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) 0 40%,rgba(160,185,255,.15) 40% 100%);position:relative}
+    .ring:before{content:"";position:absolute;inset:11px;border-radius:50%;background:#111A45}
+    .ring span{position:relative;text-align:center}.ring b{display:block;font-family:var(--font-d);font-size:34px;line-height:1}.ring small{font-size:11px;color:var(--text2)}
+    .metric{padding:10px 0;border-bottom:1px solid var(--line)}.metric:last-child{border:0}.metric b{display:block;font-size:15px}.metric span{font-size:10px;color:var(--text2)}
+    .focus-foot{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:12px}.focus-foot p{margin:0;font-size:12px;color:var(--text2)}.cta{padding:9px 12px;border-radius:12px;background:var(--accent);color:#2A1500;font-size:12px;font-weight:800;white-space:nowrap}
+    .next{height:212px}.task{display:grid;grid-template-columns:28px 1fr auto;gap:9px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.task:first-of-type{border-top:0}.check{width:26px;height:26px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;color:var(--text2)}.check svg{width:14px;height:14px}.task-name{font-size:13px;font-weight:600}.task-name small{display:block;font-size:10px;color:var(--text2);margin-top:2px}.xp{font-size:11px;color:var(--accent);font-weight:700}
+    .week{height:104px}.week-meta{font-size:11px;color:var(--text2)}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}.day{text-align:center;font-size:10px;color:var(--text2)}.dot{height:24px;width:24px;margin:5px auto 0;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line)}.dot.full{background:var(--accent);border-color:var(--accent);color:#2A1500}.dot.partial{background:rgba(255,179,107,.18);border-color:rgba(255,179,107,.45)}
+    .nav{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:8px 12px 12px;border-top:1px solid var(--line);background:rgba(11,17,40,.96)}.tab{text-align:center;font-size:9px;color:var(--text2)}.tab.active{color:var(--accent)}.tab svg{display:block;width:20px;height:20px;margin:0 auto 4px}
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <header class="topbar"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div><div class="brand"><img src="assets/rivl-mark.png" alt=""><span>Ri<b>V</b>L</span></div><span class="sync">Synced</span></header>
+    <main class="content">
+      <div class="head"><div><p class="date">Sunday, December 27</p><h1>Good evening, friend.</h1></div><span class="streak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>0 day streak</span></div>
+      <section class="card focus">
+        <div class="card-head"><h2>Today’s focus</h2><span class="link">View progress</span></div>
+        <div class="focus-grid">
+          <div class="ring"><span><b>0%</b><small>complete</small></span></div>
+          <div><div class="metric"><b>0 of 9</b><span>habits done</span></div><div class="metric"><b>0 XP</b><span>today’s progress</span></div><div class="metric"><b>Level 1</b><span>100 XP to next</span></div></div>
+        </div>
+        <div class="focus-foot"><p>One clear action is enough to keep the trail moving.</p><div class="cta">Start next →</div></div>
+      </section>
+      <section class="card next">
+        <div class="card-head"><h2>Next up</h2><span class="link">All habits</span></div>
+        <div class="task"><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg></span><span class="task-name">Day athkar<small>• Athkar · After Fajr</small></span><span class="xp">+15 XP</span></div>
+        <div class="task"><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg></span><span class="task-name">8k steps<small>• Body · Move a little more</small></span><span class="xp">+15 XP</span></div>
+        <div class="task"><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg></span><span class="task-name">Study<small>• Mind · 45m focus block</small></span><span class="xp">+25 XP</span></div>
+      </section>
+      <section class="card week"><div class="card-head"><h2>This week</h2><span class="week-meta">0 full days</span></div><div class="days"><div class="day">M<div class="dot">·</div></div><div class="day">T<div class="dot">·</div></div><div class="day">W<div class="dot">·</div></div><div class="day">T<div class="dot">·</div></div><div class="day">F<div class="dot">·</div></div><div class="day">S<div class="dot">·</div></div><div class="day">S<div class="dot">·</div></div></div></section>
+    </main>
+    <nav class="nav" aria-label="Main navigation"><div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg>Home</div><div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg>Habits</div><div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8v8M18 8v8M3 12h18M9 5v14M15 5v14"/></svg>Gym</div><div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg>Arena</div><div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profile</div></nav>
+  </div>
+</body>
+</html>

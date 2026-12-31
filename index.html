@@ -460,6 +460,74 @@
       animation: rise .35s ease both;
     }
 
+    #page-gym-routine-editor {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: block;
+      min-height: 100dvh;
+      overflow-y: auto;
+      background: var(--bg);
+      color: var(--text);
+      overscroll-behavior: contain;
+    }
+
+    #page-gym-routine-editor[hidden] {
+      display: none;
+    }
+
+    .gym-routine-editor-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      min-height: calc(56px + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 12px 0;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+    }
+
+    .gym-routine-editor-header h1 {
+      margin: 0;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+
+    .gym-routine-editor-header .xb {
+      width: 44px;
+      height: 44px;
+    }
+
+    .gym-routine-editor-content {
+      width: min(680px, 100%);
+      margin: 0 auto;
+      padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .gym-routine-editor-content form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .gym-routine-editor-save {
+      position: sticky;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 10;
+      margin-top: 8px;
+    }
+
+    .profile-btn[aria-current="page"] {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    body.gym-routine-editor-open .tabbar,
+    body.gym-routine-editor-open .topbar {
+      display: none;
+    }
+
     .page,
     .stack,
     .stack-sm {
@@ -512,7 +580,7 @@
       z-index: 50;
       width: min(560px, calc(100% - 20px));
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 2px;
       padding: 6px;
       border-radius: 22px;
@@ -7956,6 +8024,31 @@
       margin: 0;
     }
 
+    #page-gym .gym-add-custom {
+      width: 48px;
+      min-width: 48px;
+      padding: 0 !important;
+      flex: none;
+    }
+
+    #manage-toggle {
+      width: 44px;
+      height: 44px;
+      min-height: 44px;
+      padding: 0;
+      justify-content: center;
+      transition: transform .12s ease, background .18s ease;
+    }
+
+    #manage-toggle:hover {
+      background: var(--surface2);
+      text-decoration: none;
+    }
+
+    #manage-toggle:active {
+      transform: scale(.94);
+    }
+
     .gym-pagination .xb {
       transition: background .15s ease, transform .12s ease;
     }
@@ -8037,6 +8130,69 @@
     }
 
 </style>
+  <style id="rivl-unified">
+    /* One shared look. Delete this block to go back to the previous design. */
+
+    /* Sections are flat and separated by a divider, not boxed */
+    main .card, main .ytile {
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+
+    /* Kept as cards: hero graphic, squad, profile identity, stat pills, habits table */
+    #page-home :has(> .hero-art),
+    main section.card[aria-labelledby="home-squad-title"],
+    main #profile-me > section.card:first-child,
+    main .ytile,
+    main section.card[aria-labelledby="tracker-title"] {
+      background: var(--surface) !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 18px !important;
+      padding: 16px !important;
+    }
+    main .ytile { padding: 12px 8px !important; }
+
+    /* Each habit is its own tappable row card */
+    main .hrw {
+      background: var(--surface) !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 14px !important;
+      padding: 10px 12px !important;
+      margin-bottom: 8px;
+      min-height: 60px;
+    }
+
+    /* Empty states sit on the background */
+    main .card:has(> .feed-empty:only-child),
+    main #you-panel > .card:has(h3) { border-bottom: 0 !important; }
+    main .feed-empty { background: transparent !important; border: 0 !important; }
+
+    /* One button shape */
+    .btn {
+      min-height: 48px !important;
+      border-radius: 14px !important;
+      font-size: .95rem !important;
+      box-shadow: none !important;
+    }
+    .btn-primary { background: var(--accent) !important; }
+    .btn-secondary, .btn-ghost {
+      background: var(--surface2) !important;
+      border: 1px solid var(--line) !important;
+    }
+
+    /* One heading scale */
+    main h1 { font-size: 2rem !important; }
+    main h2, main h3, main .card-title { font-size: 1.2rem !important; }
+
+    /* One popup surface */
+    .sheet { background: var(--sheet) !important; box-shadow: none !important; }
+  </style>
 </head>
 
 <body>
@@ -8077,6 +8233,13 @@
           </svg>
           <span class="badge" id="inbox-badge" hidden>0</span>
         </button>
+        <a class="icon-btn profile-btn" href="#you" aria-label="Profile">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="8.5" r="3.6" />
+        <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" />
+      </svg>
+        </a>
       </div>
     </div>
   </header>
@@ -8114,7 +8277,13 @@
         </div>
         <div class="head-actions">
           <button class="btn-text" type="button" id="manage-toggle" data-action="toggle-manage"
-            aria-pressed="false">Manage</button>
+            aria-pressed="false" aria-label="Manage habits">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -8183,7 +8352,7 @@
           </div>
           <div class="chip-row" id="manage-filters" role="group" aria-label="Filter habits" style="margin-bottom:12px">
           </div>
-          <button class="btn btn-secondary btn-block" type="button" data-action="open-new-quest"
+          <button class="btn btn-primary btn-block" type="button" data-action="open-new-quest"
             style="margin-bottom:6px">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
               stroke-linecap="round" aria-hidden="true">
@@ -8285,15 +8454,7 @@
               <h2 class="card-title">My workouts</h2>
               <span class="count-pill" id="gym-routines-count">3</span>
             </div>
-            <button class="btn btn-secondary btn-block" type="button"
-              data-action="new-gym-routine" style="margin-bottom:6px">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                aria-hidden="true">
-                <path d="M5 12h14" /><path d="M12 5v14" />
-              </svg>
-              Create workout
-            </button>
+            <div id="gym-create-workout-actions" style="margin-bottom:6px"></div>
             <div id="gym-routines-list"></div>
           </div>
         </div>
@@ -8304,6 +8465,14 @@
             <div class="card-head">
               <h2 class="card-title">Exercises</h2>
               <div class="gym-card-actions">
+                <button class="btn btn-primary btn-sm gym-add-custom" type="button"
+                  data-action="open-custom-exercise" aria-label="Add custom exercise">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5v14"></path>
+                  </svg>
+                </button>
                 <span class="count-pill" id="gym-exercises-count">897</span>
                 <button class="xb gym-search-toggle" type="button" data-action="toggle-gym-library-search"
                   aria-label="Search exercises" aria-expanded="false">
@@ -8322,20 +8491,14 @@
             </div>
             <div class="chip-row" id="gym-muscle-filters" role="group"
               aria-label="Filter by muscle" style="margin:12px 0"></div>
-            <button class="btn btn-secondary btn-block" type="button"
-              data-action="open-custom-exercise" style="margin-bottom:6px">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                aria-hidden="true">
-                <path d="M5 12h14" /><path d="M12 5v14" />
-              </svg>
-              Add custom exercise
-            </button>
+            
             <div id="gym-exercises-list"></div>
           </div>
         </div>
       </div>
     </section>
+
+    <section class="page" id="page-gym-routine-editor" aria-labelledby="gym-routine-title" hidden></section>
 
     <section class="page" id="page-arena" aria-labelledby="arena-title" hidden>
       <div class="page-head">
@@ -8402,14 +8565,6 @@
         <path d="M5 19l4-4M19 19l-4-4" />
       </svg>
       <span>Arena</span>
-    </a>
-    <a class="tab" href="#you" data-tab="you" aria-label="Profile">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
-        stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="8.5" r="3.6" />
-        <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" />
-      </svg>
-      <span>Profile</span>
     </a>
   </nav>
 
@@ -8561,6 +8716,7 @@
       sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
       monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
       arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+      arrowLeft: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
       target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
       shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
       spark: '<path d="M13 2 4.09 12.11a1 1 0 0 0 .75 1.67H11l-1 8.22 8.91-10.11a1 1 0 0 0-.75-1.67H13z"/>',
@@ -9005,6 +9161,7 @@
         activeDuel: null,
         duelWins: 0,
         duelsWon: [],
+        resetAt: 0,
         sharePosts: true,
         restWeekday: '',
         reminder: { enabled: false, alerts: false, time: DEFAULT_REMINDER_TIME, subscription: null, tz: '', updatedAt: 0 },
@@ -9135,6 +9292,7 @@
           ? { ...raw.activeDuel, metric: WORKOUT_METRICS[raw.activeDuel.metric] ? raw.activeDuel.metric : 'habit_xp' }
           : null,
         duelWins: Math.max(0, Math.floor(Number(raw.duelWins) || 0)),
+        resetAt: Math.max(0, Number(raw.resetAt) || 0),
         duelsWon: Array.isArray(raw.duelsWon) ? raw.duelsWon.filter((id) => typeof id === 'string').slice(-100) : [],
         sharePosts: raw.sharePosts !== false,
         restWeekday: Number.isInteger(Number(raw.restWeekday)) && raw.restWeekday !== '' && raw.restWeekday !== null && Number(raw.restWeekday) >= 0 && Number(raw.restWeekday) <= 6 ? Number(raw.restWeekday) : '',
@@ -9259,8 +9417,71 @@
       });
       return merged;
     }
+    // A reset clears all XP and check-ins. Gym workouts, routines, exercises and history stay.
+    function daysAfterReset(days, resetAt) {
+      if (!resetAt) return days || {};
+      const kept = {};
+      Object.entries(days || {}).forEach(([key, record]) => {
+        const done = Object.fromEntries(Object.entries(record?.done || {})
+          .filter(([, entry]) => Number(entry?.at) >= resetAt));
+        const xp = Object.values(done).reduce((sum, entry) => sum + (Number(entry.xp) || 0), 0);
+        const resetDay = key <= dateKeyOf(new Date(resetAt));
+        const restDay = !resetDay && !!record.restDay;
+        const shieldUsed = !resetDay && !!record.shieldUsed;
+        if (Object.keys(done).length || restDay || shieldUsed) kept[key] = { done, xp, restDay, shieldUsed };
+      });
+      return kept;
+    }
+    function workoutAfterReset(workout, resetAt) {
+      return resetAt && workout.endedAt < resetAt ? { ...workout, xp: 0 } : workout;
+    }
+    function postsAfterReset(posts, resetAt) {
+      return (posts || []).map((post) => {
+        if (!resetAt || Number(post.at) >= resetAt) return post;
+        const { xp, ...rest } = post;
+        return rest;
+      });
+    }
+    // A copy saved before the latest reset must not bring the old data back.
+    function alignToReset(side, resetAt) {
+      const days = daysAfterReset(side.days, resetAt);
+      const posts = postsAfterReset(side.posts, resetAt);
+      const workouts = (side.gym?.workouts || []).map((workout) => workoutAfterReset(workout, resetAt));
+      if ((Number(side.resetAt) || 0) >= resetAt) return { ...side, days, posts, gym: { ...side.gym, workouts } };
+      const totalXP = Object.values(days).reduce((sum, day) => sum + day.xp, 0);
+      const gymXP = workouts.reduce((sum, workout) => sum + (Number(workout.xp) || 0), 0);
+      const gym = { ...side.gym, workouts, stats: { ...side.gym?.stats, totalXP: gymXP } };
+      return { ...side, days, posts, gym, totalXP, extras: [], questOverrides: {}, restWeekday: '', resetAt };
+    }
+    function resetAppData() {
+      confirmAction({
+        title: 'Reset data?',
+        message: 'This erases all XP, your habits, check-ins, streaks and rest days. Gym workouts, routines, exercises and history stay, as do your profile, friends, squads and posts. This cannot be undone.',
+        confirmLabel: 'Reset data',
+        danger: true,
+        onConfirm: () => {
+          const resetAt = nowMs();
+          state.days = {};
+          state.totalXP = 0;
+          state.gym.stats = { ...state.gym.stats, totalXP: 0 };
+          state.gym.workouts = state.gym.workouts.map((workout) => ({ ...workout, xp: 0 }));
+          state.posts = postsAfterReset(state.posts, resetAt);
+          state.extras = [];
+          state.questOverrides = {};
+          state.restWeekday = '';
+          state.resetAt = resetAt;
+          saveState();
+          toast('Data reset. Gym history kept.', 'success', 'check');
+        }
+      });
+    }
     function mergeStates(local, remote) {
       if (!remote) return local;
+      const resetAt = Math.max(Number(local.resetAt) || 0, Number(remote.resetAt) || 0);
+      if (resetAt) {
+        local = alignToReset(local, resetAt);
+        remote = alignToReset(remote, resetAt);
+      }
       const merged = { ...defaultState(), ...local };
       merged.displayName = (local.displayName && local.displayName !== 'You') ? local.displayName : (remote.displayName || local.displayName || 'You');
       merged.avatarId = cleanEmblem(local.avatarId !== '🦊' ? local.avatarId : (remote.avatarId || local.avatarId));
@@ -9378,6 +9599,9 @@
     let gymCoachPlan = null;
     let gymTemplateFormOpen = false;
     let gymRoutineDraft = null;
+    let gymRoutineDraftKey = '';
+    let gymRoutineDraftAccount = '';
+    let gymRoutineSaving = false;
     let gymRoutineSearchTerm = '';
     let gymClockTimer = null;
     let gymExerciseMenuOpen = '';
@@ -9792,6 +10016,11 @@
     }
     function dismissSheet() {
       const returnToWorkout = currentSheet?.id === 'gym-exercise-picker' && !!state.gym.activeWorkout;
+      if (currentSheet?.id === 'gym-routine-exercise-picker' && location.hash.replace('#', '') === GYM_ROUTINE_PICKER_HASH) {
+        closeSheet(false);
+        history.back();
+        return;
+      }
       closeSheet();
       if (returnToWorkout) openGymWorkoutSheet(true);
     }
@@ -9833,9 +10062,13 @@
     // Routing
     // ------------------------------------------------------------
     const TABS = ['home', 'tasks', 'gym', 'arena', 'you'];
+    const GYM_ROUTINE_EDITOR_HASH = 'gym-routine-editor';
+    const GYM_ROUTINE_PICKER_HASH = 'gym-routine-picker';
+    const GYM_ROUTINE_DRAFTS_KEY = 'rivl_gym_routine_drafts_v1';
     function tabFromHash() {
       const value = location.hash.replace('#', '');
       if (value === 'history') return 'you';
+      if (value === GYM_ROUTINE_EDITOR_HASH || value === GYM_ROUTINE_PICKER_HASH) return 'gym';
       return TABS.includes(value) ? value : 'home';
     }
     function animateRouteEntrance(page) {
@@ -9852,10 +10085,15 @@
     function renderRoute() {
       const previousTab = activeTab;
       activeTab = tabFromHash();
+      const route = location.hash.replace('#', '');
+      const routineEditorRoute = route === GYM_ROUTINE_EDITOR_HASH || route === GYM_ROUTINE_PICKER_HASH;
+      const editorPage = document.getElementById('page-gym-routine-editor');
+      if (editorPage) editorPage.hidden = !routineEditorRoute;
+      document.body.classList.toggle('gym-routine-editor-open', routineEditorRoute);
       TABS.forEach((tab) => {
         const page = document.getElementById(`page-${tab}`);
         if (page) page.hidden = tab !== activeTab;
-        const link = document.querySelector(`.tab[data-tab="${tab}"]`);
+        const link = document.querySelector(tab === 'you' ? '.profile-btn' : `.tab[data-tab="${tab}"]`);
         if (link) {
           if (tab === activeTab) link.setAttribute('aria-current', 'page');
           else link.removeAttribute('aria-current');
@@ -9888,9 +10126,15 @@
       }
       if (activeTab === 'you') renderYou();
       if (activeTab === 'gym') renderGymDashboard();
+      if (location.hash.replace('#', '') === GYM_ROUTINE_EDITOR_HASH) showGymRoutineEditor();
       window.scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' });
     }
     window.addEventListener('hashchange', onRouteChanged);
+    window.addEventListener('popstate', () => {
+      if (currentSheet?.id === 'gym-routine-exercise-picker' && location.hash.replace('#', '') === GYM_ROUTINE_EDITOR_HASH) {
+        closeSheet(false);
+      }
+    });
     // ------------------------------------------------------------
     // Shared render helpers
     // ------------------------------------------------------------
@@ -9942,7 +10186,7 @@
             <div class="sec-h"><h2>Make RiVL yours</h2></div>
             <p class="tiny muted">Add a name and emblem. Your check-ins are already saved on this device.</p>
             <div class="inline-actions" style="margin-top:12px">
-              <button class="btn btn-primary btn-sm" type="button" data-action="open-settings">Set up profile</button>
+              <button class="btn btn-secondary btn-sm" type="button" data-action="open-settings">Set up profile</button>
               <button class="btn btn-ghost btn-sm" type="button" data-action="dismiss-welcome">Not now</button>
             </div>
           </div>` : '';
@@ -10496,7 +10740,7 @@
       const coachButton = document.getElementById('coach-start-btn');
       if (coachTitle) coachTitle.textContent = gymCoachPlan.title;
       if (coachReason) coachReason.textContent = gymCoachPlan.reason;
-      if (coachButton) coachButton.textContent = 'Start workout';
+      if (coachButton) coachButton.textContent = 'Start suggested';
       const history = document.getElementById('gym-history-list');
       if (history) history.innerHTML = gymWorkoutHistoryCards(8);
       const historySub = document.getElementById('gym-history-sub');
@@ -10509,6 +10753,7 @@
       if (routines) routines.innerHTML = gymRoutineCards();
       const routineCount = document.getElementById('gym-routines-count');
       if (routineCount) routineCount.textContent = String(state.gym.routines.length);
+      renderGymCreateWorkoutDraftActions();
       const filters = document.getElementById('gym-muscle-filters');
       if (filters) {
         filters.innerHTML = gymFilterChipMarkup();
@@ -10591,8 +10836,139 @@
           </form>
         </div>`;
     }
+    function gymRoutineEditorPageBody(routine) {
+      return `
+        <header class="gym-routine-editor-header">
+          <button class="xb" type="button" data-action="gym-routine-editor-back" aria-label="Back">${svg('arrowLeft', 22)}</button>
+          <h1 id="gym-routine-title">${routine?.id ? 'Edit workout' : 'Create workout'}</h1>
+          <span aria-hidden="true"></span>
+        </header>
+        <div class="gym-routine-editor-content">
+          <form novalidate data-hook="routine-form" data-routine-id="${esc(routine?.id || '')}">
+            <div class="field-label">
+              <label for="gym-routine-name">Name</label>
+              <input class="input" id="gym-routine-name" name="name" maxlength="40" value="${esc(routine?.name || gymRoutineDraft?.name || '')}" required autocomplete="off" data-autofocus>
+            </div>
+            <div id="gym-routine-exercise-rows"></div>
+            <button class="btn btn-secondary btn-block" type="button" data-hook="add-routine-exercise">Add exercise</button>
+            <button class="btn btn-primary btn-block gym-routine-editor-save" type="submit">Save workout</button>
+          </form>
+        </div>`;
+    }
+    function gymRoutineDraftAccountKey() {
+      return uid || state.uid || 'guest';
+    }
+    function gymRoutineDraftStorageKey(routineId = '') {
+      return routineId || 'new';
+    }
+    function loadGymRoutineDrafts() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(GYM_ROUTINE_DRAFTS_KEY) || '{}');
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      } catch (error) {
+        console.warn('Workout drafts could not be read.', error);
+        return {};
+      }
+    }
+    function saveGymRoutineDrafts(drafts) {
+      try {
+        localStorage.setItem(GYM_ROUTINE_DRAFTS_KEY, JSON.stringify(drafts));
+      } catch (error) {
+        console.warn('Workout draft could not be saved.', error);
+        toast('The workout draft could not be saved on this device.', 'error', 'alert');
+      }
+    }
+    function loadGymRoutineDraft(routineId = '') {
+      const account = gymRoutineDraftAccountKey();
+      const key = gymRoutineDraftStorageKey(routineId);
+      const raw = loadGymRoutineDrafts()[account]?.[key];
+      if (!raw || typeof raw !== 'object') return null;
+      const exercises = Array.isArray(raw.exercises)
+        ? raw.exercises.map(sanitizeGymRoutineExercise).filter(Boolean).slice(0, 40)
+        : [];
+      return {
+        id: routineId || '',
+        name: String(raw.name || '').trim().slice(0, 40),
+        exercises,
+        updatedAt: Number(raw.updatedAt) || 0
+      };
+    }
+    function saveGymRoutineDraftData(draft, account = gymRoutineDraftAccountKey(), key = draft?.id || 'new') {
+      if (!draft) return;
+      const drafts = loadGymRoutineDrafts();
+      drafts[account] = drafts[account] && typeof drafts[account] === 'object' ? drafts[account] : {};
+      drafts[account][key] = {
+        id: draft.id || '',
+        name: String(draft.name || '').trim().slice(0, 40),
+        exercises: (draft.exercises || []).map(sanitizeGymRoutineExercise).filter(Boolean).slice(0, 40),
+        updatedAt: nowMs()
+      };
+      saveGymRoutineDrafts(drafts);
+    }
+    function saveGymRoutineDraft() {
+      if (!gymRoutineDraft) return;
+      const account = gymRoutineDraftAccount || gymRoutineDraftAccountKey();
+      const key = gymRoutineDraftKey || gymRoutineDraftStorageKey(gymRoutineDraft.id);
+      saveGymRoutineDraftData(gymRoutineDraft, account, key);
+    }
+    function clearGymRoutineDraft(key, account = gymRoutineDraftAccount || gymRoutineDraftAccountKey()) {
+      const drafts = loadGymRoutineDrafts();
+      if (!drafts[account]) return;
+      delete drafts[account][key];
+      if (!Object.keys(drafts[account]).length) delete drafts[account];
+      saveGymRoutineDrafts(drafts);
+    }
+    function renderGymCreateWorkoutDraftActions() {
+      const root = document.getElementById('gym-create-workout-actions');
+      if (!root) return;
+      if (loadGymRoutineDraft('')) {
+        root.innerHTML = `
+          <button class="btn btn-primary btn-block" type="button" data-action="resume-gym-routine-draft">Resume draft</button>
+          <button class="btn btn-secondary btn-block" type="button" data-action="discard-gym-routine-draft" style="margin-top:8px">Discard draft</button>`;
+      } else {
+        root.innerHTML = `
+          <button class="btn btn-secondary btn-block" type="button" data-action="new-gym-routine">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M5 12h14" /><path d="M12 5v14" />
+            </svg>
+            Create workout
+          </button>`;
+      }
+    }
+    function discardGymRoutineCreateDraft() {
+      const snapshot = loadGymRoutineDraft('');
+      if (!snapshot) return;
+      const account = gymRoutineDraftAccountKey();
+      clearGymRoutineDraft('new', account);
+      renderGymCreateWorkoutDraftActions();
+      toast('Draft discarded', '', 'trash', {
+        label: 'Undo',
+        fn: () => {
+          saveGymRoutineDraftData(snapshot, account, 'new');
+          renderGymCreateWorkoutDraftActions();
+        }
+      });
+    }
+    function closeGymRoutineEditorForAccountSwitch() {
+      gymRoutineDraft = null;
+      gymRoutineDraftKey = '';
+      gymRoutineDraftAccount = '';
+      if (currentSheet?.id === 'gym-routine-exercise-picker' || currentSheet?.id === 'gym-routine-target') closeSheet(false);
+      const route = location.hash.replace('#', '');
+      if (route === GYM_ROUTINE_EDITOR_HASH || route === GYM_ROUTINE_PICKER_HASH) location.hash = 'gym';
+    }
     function showGymRoutineEditor() {
       if (!gymRoutineDraft) return;
+      const route = location.hash.replace('#', '');
+      if (route === GYM_ROUTINE_EDITOR_HASH || route === GYM_ROUTINE_PICKER_HASH) {
+        const page = document.getElementById('page-gym-routine-editor');
+        if (!page) return;
+        if (currentSheet?.id === 'gym-routine-target') closeSheet(false);
+        page.hidden = false;
+        page.innerHTML = gymRoutineEditorPageBody(gymRoutineDraft);
+        renderGymRoutineEditorOptions();
+        return;
+      }
       openSheet({
         id: 'gym-routine-editor',
         hideHeader: true,
@@ -10604,17 +10980,25 @@
     }
     function openGymRoutineEditor(routineId = '') {
       const routine = state.gym.routines.find((item) => item.id === routineId) || null;
-      gymRoutineDraft = {
+      const draft = loadGymRoutineDraft(routineId);
+      gymRoutineDraft = draft || {
         id: routine?.id || '',
         name: routine?.name || '',
         exercises: routine ? routine.exercises.map((item) => ({ ...item })) : []
       };
+      gymRoutineDraftKey = gymRoutineDraftStorageKey(routineId);
+      gymRoutineDraftAccount = gymRoutineDraftAccountKey();
       gymRoutineSearchTerm = '';
       ensureExerciseCatalog();
+      history.pushState({ gymRoutineEditor: true }, '', `#${GYM_ROUTINE_EDITOR_HASH}`);
+      onRouteChanged();
       showGymRoutineEditor();
     }
     function renderGymRoutineEditorOptions() {
-      const root = sheetRoot.querySelector('[data-sheet-id="gym-routine-editor"]');
+      const route = location.hash.replace('#', '');
+      const root = route === GYM_ROUTINE_EDITOR_HASH || route === GYM_ROUTINE_PICKER_HASH
+        ? document.getElementById('page-gym-routine-editor')
+        : sheetRoot.querySelector('[data-sheet-id="gym-routine-editor"]');
       if (!root || !gymRoutineDraft) return;
       const rows = root.querySelector('#gym-routine-exercise-rows');
       if (!rows) return;
@@ -10633,9 +11017,12 @@
       if (!gymRoutineDraft) return;
       gymRoutineSearchTerm = '';
       ensureExerciseCatalog();
+      history.pushState({ gymRoutinePicker: true }, '', `#${GYM_ROUTINE_PICKER_HASH}`);
       openSheet({
         id: 'gym-routine-exercise-picker',
         title: 'Add exercise',
+        hideClose: true,
+        headerActions: `<button class="xb" type="button" data-hook="routine-picker-back" aria-label="Back">${svg('arrowLeft', 20)}</button>`,
         body: `
           <label class="field-label">Search exercises
             <input class="input" type="search" id="gym-routine-search" placeholder="Search the exercise library" autocomplete="off" data-autofocus>
@@ -10693,7 +11080,31 @@
           targetReps: 10
         });
       }
+      saveGymRoutineDraft();
+      if (currentSheet?.id === 'gym-routine-exercise-picker' && location.hash.replace('#', '') === GYM_ROUTINE_PICKER_HASH) {
+        closeSheet(false);
+        history.back();
+      } else {
+        showGymRoutineEditor();
+      }
+    }
+    function removeGymRoutineExercise(exerciseId) {
+      const draft = gymRoutineDraft;
+      const index = draft ? draft.exercises.findIndex((item) => item.id === exerciseId) : -1;
+      if (index < 0) return;
+      const [removed] = draft.exercises.splice(index, 1);
+      saveGymRoutineDraft();
+      closeSheet(false);
       showGymRoutineEditor();
+      toast('Exercise removed', 'success', 'trash', {
+        label: 'Undo',
+        fn: () => {
+          if (gymRoutineDraft !== draft || draft.exercises.some((item) => item.id === removed.id)) return;
+          draft.exercises.splice(index, 0, removed);
+          saveGymRoutineDraft();
+          showGymRoutineEditor();
+        }
+      });
     }
     function updateGymRoutineTarget(exerciseId, field, value) {
       const exercise = gymRoutineDraft?.exercises.find((item) => item.id === exerciseId);
@@ -10702,6 +11113,7 @@
       if (!Number.isFinite(amount)) return;
       const key = field === 'sets' ? 'targetSets' : 'targetReps';
       exercise[key] = clamp(Math.floor(amount), 1, field === 'sets' ? 7 : 100);
+      saveGymRoutineDraft();
     }
     function openGymRoutineTargetEditor(exerciseId) {
       const exercise = gymRoutineDraft?.exercises.find((item) => item.id === exerciseId);
@@ -10719,6 +11131,7 @@
               <input class="input" type="number" min="1" max="100" step="1" name="reps" value="${Number(exercise.targetReps) || 10}" required>
             </label>
             <button class="btn btn-primary btn-block" type="submit">Save</button>
+            <button class="btn btn-danger btn-block" type="button" data-hook="remove-routine-exercise" data-exercise="${esc(exercise.id)}">Remove exercise</button>
           </form>`
       });
     }
@@ -11588,7 +12001,7 @@
           <section class="card" aria-labelledby="home-squad-title">
             <div class="sec-h"><h2 id="home-squad-title">Squad</h2></div>
             <p class="tiny muted" style="margin-bottom:12px">Compete with friends each week.</p>
-            <button class="btn btn-primary btn-block" type="button" data-action="open-squad" data-mode="create">Create squad</button>
+            <button class="btn btn-secondary btn-block" type="button" data-action="open-squad" data-mode="create">Create squad</button>
             <div style="display:flex;justify-content:center;margin-top:6px">
               <button class="btn-text" type="button" data-action="open-squad" data-mode="join">Join with a code</button>
             </div>
@@ -11967,7 +12380,9 @@
       const manage = taskView === 'manage';
       const manageToggle = document.getElementById('manage-toggle');
       if (manageToggle) {
-        manageToggle.textContent = manage ? 'Done' : 'Manage';
+        manageToggle.innerHTML = manage
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>'
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>';
         manageToggle.setAttribute('aria-pressed', String(manage));
         manageToggle.setAttribute('aria-label', manage ? 'Finish managing habits' : 'Manage habits');
       }
@@ -12398,7 +12813,7 @@
               <p class="tiny muted">Create a squad or join one with a six-character code. Weekly XP decides the standings.</p>
             </div>
             <button class="btn btn-primary btn-block" type="button" data-action="open-squad" data-mode="create">${svg('plus', 15)} Create a squad</button>
-            <button class="btn btn-secondary btn-block" type="button" data-action="open-squad" data-mode="join" style="margin-top:8px">Join with a code</button>
+            <button class="btn-text btn-block" type="button" data-action="open-squad" data-mode="join" style="margin-top:8px;justify-content:center;text-align:center">Join with a code</button>
           </div>`;
         return;
       }
@@ -12934,7 +13349,7 @@
         panel = `
           <div class="sec-h">
             <h2>Your posts</h2>
-            <button class="btn btn-primary btn-sm" type="button" data-action="open-post">${svg('plus', 14)} New post</button>
+            ${entries.length ? `<button class="btn btn-primary btn-sm" type="button" data-action="open-post">${svg('plus', 14)} New post</button>` : ''}
           </div>
           ${entries.length
             ? `<ul class="feed-list feed-list-cards">${entries.map((entry) => feedItemMarkup(entry, social, myLikes)).join('')}</ul>`
@@ -13974,6 +14389,9 @@
           <button class="set" type="button" data-action="open-whats-new">
             <span class="w"><b>What's new in RiVL</b><small>Recent updates and release notes</small></span>
             <span class="chev">${svg('chevronRight', 18)}</span>
+          </button>
+          <button class="set danger" type="button" data-action="reset-data">
+            <span class="w"><b>Reset data</b><small>Clears XP and habits, keeps gym history</small></span>
           </button>
         </div>`;
     }
@@ -15141,6 +15559,10 @@
       const input = sheetRoot.querySelector('[data-sheet-id="gym-routine-editor"] [name="name"]');
       if (gymRoutineDraft && input) gymRoutineDraft.name = String(input.value || '').trim().slice(0, 40);
     }
+    function syncGymRoutineDraftFromPage() {
+      const input = document.querySelector('#page-gym-routine-editor [name="name"]');
+      if (gymRoutineDraft && input) gymRoutineDraft.name = String(input.value || '').trim().slice(0, 40);
+    }
     function selectGymCustomPill(element) {
       const row = element.closest('[data-gym-custom-selector]');
       const input = row?.querySelector('input[type="hidden"]');
@@ -15200,6 +15622,10 @@
         case 'close-modal':
           closeSheet();
           break;
+        case 'routine-picker-back':
+          closeSheet(false);
+          if (location.hash.replace('#', '') === GYM_ROUTINE_PICKER_HASH) history.back();
+          break;
         case 'add-routine-exercise':
           syncGymRoutineDraftFromSheet();
           openGymRoutineExercisePicker();
@@ -15207,6 +15633,9 @@
         case 'select-routine-exercise':
           syncGymRoutineDraftFromSheet();
           toggleGymRoutineExercise(exercise || '');
+          break;
+        case 'remove-routine-exercise':
+          removeGymRoutineExercise(exercise || '');
           break;
         case 'edit-routine-exercise':
           syncGymRoutineDraftFromSheet();
@@ -15265,6 +15694,16 @@
       const dataset = element.dataset;
 
       switch (action) {
+        case 'gym-routine-editor-back':
+          if (history.state?.gymRoutineEditor) history.back();
+          else location.hash = 'gym';
+          break;
+        case 'resume-gym-routine-draft':
+          openGymRoutineEditor();
+          break;
+        case 'discard-gym-routine-draft':
+          discardGymRoutineCreateDraft();
+          break;
         case 'close-sheet':
           dismissSheet();
           break;
@@ -15369,7 +15808,11 @@
           startGymWorkout('Workout', dataset.routine || '');
           break;
         case 'new-gym-routine':
-          openGymRoutineEditor();
+          if (loadGymRoutineDraft('')) {
+            renderGymCreateWorkoutDraftActions();
+          } else {
+            openGymRoutineEditor();
+          }
           break;
         case 'edit-gym-routine':
           openGymRoutineEditor(dataset.routine || '');
@@ -15673,6 +16116,9 @@
           }
           break;
         }
+        case 'reset-data':
+          resetAppData();
+          break;
         case 'sign-out':
           signOutAccount();
           break;
@@ -16175,6 +16621,11 @@
         gymRoutineSearchTerm = routineSearch.value;
         renderGymRoutinePickerResults();
       }
+      const routineName = event.target && event.target.closest ? event.target.closest('#gym-routine-name') : null;
+      if (routineName && gymRoutineDraft) {
+        gymRoutineDraft.name = String(routineName.value || '').trim().slice(0, 40);
+        saveGymRoutineDraft();
+      }
       const routineTarget = event.target && event.target.closest ? event.target.closest('[data-gym-routine-target]') : null;
       if (routineTarget) updateGymRoutineTarget(routineTarget.dataset.exercise, routineTarget.dataset.gymRoutineTarget, routineTarget.value);
     });
@@ -16509,13 +16960,17 @@
           return;
         }
         const name = String(new FormData(form).get('name') || '').trim().slice(0, 40);
+        if (gymRoutineSaving) return;
+        gymRoutineSaving = true;
         gymRoutineDraft.name = name;
         if (!name || !gymRoutineDraft.exercises.length) {
+          gymRoutineSaving = false;
           toast('Add a workout name and at least one exercise.', 'error', 'alert');
           return;
         }
         const existing = state.gym.routines.some((item) => item.id === gymRoutineDraft.id);
         if (!existing && state.gym.routines.length >= 30) {
+          gymRoutineSaving = false;
           toast('You can save up to 30 workouts.', 'error', 'alert');
           return;
         }
@@ -16527,9 +16982,17 @@
         state.gym.routines = existing
           ? state.gym.routines.map((item) => item.id === routine.id ? routine : item)
           : [routine, ...state.gym.routines];
+        clearGymRoutineDraft(gymRoutineDraftKey || (gymRoutineDraft.id ? gymRoutineDraft.id : ''));
         gymRoutineDraft = null;
+        gymRoutineDraftKey = '';
+        gymRoutineDraftAccount = '';
         saveState();
-        closeSheet(false);
+        if (location.hash.replace('#', '') === GYM_ROUTINE_EDITOR_HASH || location.hash.replace('#', '') === GYM_ROUTINE_PICKER_HASH) {
+          location.hash = 'gym';
+        } else {
+          closeSheet(false);
+        }
+        gymRoutineSaving = false;
         toast(existing ? 'Workout updated' : 'Workout created', 'success', 'check');
         return;
       }
@@ -16742,6 +17205,7 @@
             return;
           }
           if ((uid && uid !== user.uid) || (state.uid && state.uid !== user.uid)) {
+            closeGymRoutineEditorForAccountSwitch();
             resetSession();
             state = defaultState();
             saveLocalState();
@@ -16842,7 +17306,7 @@
         const merged = new Map();
         snapshot.docs.forEach((entry) => {
           const workout = sanitizeGymWorkout(entry.data());
-          if (workout) merged.set(workout.id, workout);
+          if (workout) merged.set(workout.id, workoutAfterReset(workout, state.resetAt));
         });
         state.gym.workouts.forEach((workout) => merged.set(workout.id, workout));
         state.gym.workouts = Array.from(merged.values()).sort((a, b) => b.endedAt - a.endedAt).slice(0, 100);
@@ -17248,6 +17712,7 @@
             duelsWon: state.duelsWon || [],
             sharePosts: state.sharePosts !== false,
             restWeekday: state.restWeekday || '',
+            resetAt: state.resetAt || 0,
             reminder: publicReminderPayload(),
             createdAt: state.createdAt,
             updatedAt: state.updatedAt
@@ -17261,7 +17726,18 @@
           subscription: reminder.subscription,
           updatedAt: targetFb.serverTimestamp()
         }, { merge: true });
-        await targetFb.setDoc(profileRef, payload, { merge: true });
+        const batch = targetFb.writeBatch(targetFb.db);
+        batch.set(profileRef, payload, { merge: true });
+        // merge: true keeps removed map keys, so after a reset replace these maps outright.
+        if (state.resetAt) {
+          batch.update(profileRef, {
+            'rivlState.days': state.days,
+            'rivlState.questOverrides': state.questOverrides || {},
+            days: targetFb.deleteField(),
+            questOverrides: targetFb.deleteField()
+          });
+        }
+        await batch.commit();
         if (uid !== targetUid) return;
         profileExisted = true;
         await ensurePlayerIdMapping(targetUid, targetFb, profileRef);
